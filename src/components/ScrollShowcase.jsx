@@ -74,10 +74,6 @@ export default function ScrollShowcase() {
         const el = slideRefs.current[i]
         if (el) {
           el.style.clipPath = `inset(${((1 - enter) * 100).toFixed(2)}% 0 0 0)`
-          const img = el.firstChild
-          // Slow drift inside the frame while its slide is on screen.
-          const drift = clamp(local - i, -1, 1)
-          if (img) img.style.transform = `scale(1.08) translateY(${(-drift * 3).toFixed(2)}%)`
         }
         const on = i === current && grow > 0.6
         capRefs.current[i]?.classList.toggle('is-on', on)
