@@ -17,12 +17,6 @@ const SLIDES = [
     img: 'projects/dugtui/slide-1.jpg',
     en: { title: 'Dugtui', desc: 'Digital letters with music and effects.' },
     mn: { title: 'Дугтуй', desc: 'Хөгжимтэй, эффекттэй цахим захидал.' },
-    // Real usage figures as of 1 Dec 2026. Update by hand when they change.
-    stats: [
-      { value: '220K+', en: 'trees created', mn: 'гацуур үүссэн' },
-      { value: '913K+', en: 'letters written', mn: 'захидал бичигдсэн' },
-      { value: '6.6K', en: 'new trees a day', mn: 'шинэ гацуур өдөрт' },
-    ],
   },
   {
     slug: 'sparta-fitness',

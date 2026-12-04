@@ -1,6 +1,7 @@
 import CustomCursor from '../components/CustomCursor'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
+import DugtuiFilm from '../components/DugtuiFilm'
 import ScrollShowcase from '../components/ScrollShowcase'
 import Services from '../components/Services'
 import PortfolioSection from '../components/portfolio/PortfolioSection'
@@ -16,6 +17,7 @@ export default function MainSite() {
       <CustomCursor />
       <Navbar />
       <Hero />
+      <DugtuiFilm />
       <ScrollShowcase />
       <Services />
       <PortfolioSection />
