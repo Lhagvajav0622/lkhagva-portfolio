@@ -244,22 +244,40 @@
   transform: scaleX(var(--p));
 }
 
+/* Phones: lay the stage out top-down (frame, then captions, then the
+   progress line) so the text can never sit on top of the screenshot,
+   whatever the height of the browser's toolbars. */
 @media (max-width: 720px) {
   .sshow { height: 380vh; }
-  .sshow-intro { top: 16vh; }
+  .sshow-stage {
+    height: 100vh;
+    height: 100lvh;
+    justify-content: flex-start;
+    padding-top: 88px;
+  }
+  .sshow-intro { top: 104px; }
   .sshow-frame {
     width: 92vw;
-    margin-top: calc((1 - var(--grow)) * 12vh - var(--grow) * 16vh);
+    flex-shrink: 0;
+    margin-top: calc((1 - var(--grow)) * 200px);
     transform: scale(calc(0.72 + var(--grow) * 0.28));
+    transform-origin: 50% 0;
     border-radius: 14px;
   }
   .sshow-bar { height: 28px; padding: 0 10px; }
   .sshow-dots i { width: 7px; height: 7px; }
   .sshow-url { height: 16px; }
   .sshow-url span { font-size: 0.6rem; }
-  .sshow-caps { bottom: 48px; height: 270px; }
-  .sshow-cap {
+  .sshow-caps {
+    position: relative;
+    left: auto; right: auto; bottom: auto;
+    flex-shrink: 0;
     width: 92vw;
+    height: 236px;
+    margin-top: 18px;
+  }
+  .sshow-cap {
+    width: 100%;
     grid-template-columns: 1fr;
     grid-template-areas: "num" "title" "desc" "stats" "link";
     grid-template-rows: none;
@@ -267,9 +285,22 @@
     align-content: start;
     row-gap: 6px;
   }
+  .sshow-title { font-size: 1.6rem; }
   .sshow-link { justify-self: start; margin-top: 10px; }
   .sshow-stats { margin-top: 6px; gap: 6px; }
   .sshow-stats li { padding: 5px 11px; font-size: 0.72rem; }
   .sshow-stats b { font-size: 0.92rem; }
-  .sshow-progress { width: 92vw; }
+  .sshow-progress {
+    position: relative;
+    left: auto; bottom: auto;
+    flex-shrink: 0;
+    width: 92vw;
+    margin-top: 10px;
+    transform: none;
+  }
+}
+
+/* Very short phones: drop the one-line description so the button still fits */
+@media (max-width: 720px) and (max-height: 620px) {
+  .sshow-desc { display: none; }
 }
