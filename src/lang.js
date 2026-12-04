@@ -58,7 +58,7 @@ export const translations = {
         },
       ],
     },
-    contact: { label: '✦ CONTACT', title: "Got a project in mind?\nLet's get in touch.", name: 'Name', namePh: 'Your name', email: 'Email', emailPh: 'Email address', msg: 'Message', msgPh: 'Tell me about your project', submit: 'Submit', success: 'Opening your email client… Thanks!' },
+    contact: { label: '✦ CONTACT', title: "Got a project in mind?\nLet's get in touch.", name: 'Name', namePh: 'Your name', email: 'Email', emailPh: 'Email address', msg: 'Message', msgPh: 'Tell me about your project', submit: 'Submit', sending: 'Sending…', success: 'Message sent. Thanks, I will get back to you soon!', error: 'Could not send the message.', errorLink: 'Send it by email instead' },
     footer: { copy: '© Lhagva.' },
   },
   mn: {
@@ -130,7 +130,7 @@ export const translations = {
         },
       ],
     },
-    contact: { label: '✦ ХОЛБОО БАРИХ', title: "Төсөлийн санаа байна уу?\nХолбоо барицгаая.", name: 'Нэр', namePh: 'Таны нэр', email: 'Имэйл', emailPh: 'Имэйл хаяг', msg: 'Мэдэгдэл', msgPh: 'Төслийн талаар хэлэх', submit: 'Илгээх', success: 'Имэйл нээгдэж байна… Баярлалаа!' },
+    contact: { label: '✦ ХОЛБОО БАРИХ', title: "Төсөлийн санаа байна уу?\nХолбоо барицгаая.", name: 'Нэр', namePh: 'Таны нэр', email: 'Имэйл', emailPh: 'Имэйл хаяг', msg: 'Мэдэгдэл', msgPh: 'Төслийн талаар хэлэх', submit: 'Илгээх', sending: 'Илгээж байна…', success: 'Мэдэгдэл илгээгдлээ. Баярлалаа, удахгүй хариу бичнэ!', error: 'Мэдэгдлийг илгээж чадсангүй.', errorLink: 'Имэйлээр илгээх' },
     footer: { copy: '© Лхагва.' },
   },
 }

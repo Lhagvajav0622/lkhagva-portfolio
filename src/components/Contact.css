@@ -59,6 +59,14 @@
   padding: 24px 0;
 }
 
+/* Hidden from people; bots that fill it in are ignored */
+.form-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.contact-error { text-align: center; color: #c0392b; font-size: 0.9rem; }
+.contact-error a { text-decoration: underline; }
+
+.form-submit button:disabled { opacity: 0.6; cursor: progress; }
+
 @media (max-width: 640px) {
   .contact-card { padding: 36px 28px; }
   .form-row { grid-template-columns: 1fr; }
