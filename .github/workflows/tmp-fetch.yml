@@ -1,0 +1,22 @@
+# Temporary: downloads a generated video so it can be edited. Branch is deleted afterwards.
+name: Temp fetch
+on:
+  push:
+    branches: [tmp-fetch]
+    paths: ['tmpfetch/url.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          URL="$(head -n1 tmpfetch/url.txt | tr -d '[:space:]')"
+          case "$URL" in https://*.cloudfront.net/*) ;; *) echo "unexpected url"; exit 1;; esac
+          curl -fsSL --max-time 180 -o tmpfetch/promo.mp4 "$URL"
+          ls -la tmpfetch
+          git config user.name "Lhagvajav0622"
+          git config user.email "Lhagvajav0622@users.noreply.github.com"
+          git add tmpfetch/promo.mp4 && git commit -m "tmp: fetched video" && git push
