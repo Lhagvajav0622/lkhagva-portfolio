@@ -12,13 +12,6 @@ const BASE = import.meta.env.BASE_URL
 
 const SLIDES = [
   {
-    slug: 'dugtui',
-    url: 'dugtui.app',
-    img: 'projects/dugtui/slide-1.jpg',
-    en: { title: 'Dugtui', desc: 'Digital letters with music and effects.' },
-    mn: { title: 'Дугтуй', desc: 'Хөгжимтэй, эффекттэй цахим захидал.' },
-  },
-  {
     slug: 'sparta-fitness',
     url: 'sparta-fitness.vercel.app',
     img: 'projects/sparta/slide-1.jpg',
@@ -35,8 +28,8 @@ const SLIDES = [
 ]
 
 const TEXT = {
-  en: { kicker: 'Selected work', intro: 'Keep scrolling', introSub: 'Three products I designed and built.', view: 'View case study' },
-  mn: { kicker: 'Онцлох ажлууд', intro: 'Доош гүйлгээрэй', introSub: 'Миний дизайн хийж, хөгжүүлсэн гурван бүтээгдэхүүн.', view: 'Дэлгэрэнгүй үзэх' },
+  en: { kicker: 'More work', intro: 'Keep scrolling', introSub: 'More products I designed and built.', view: 'View case study' },
+  mn: { kicker: 'Бусад ажлууд', intro: 'Доош гүйлгээрэй', introSub: 'Миний дизайн хийж, хөгжүүлсэн бусад бүтээгдэхүүн.', view: 'Дэлгэрэнгүй үзэх' },
 }
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))

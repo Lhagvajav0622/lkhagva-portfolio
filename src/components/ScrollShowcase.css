@@ -3,7 +3,7 @@
   --grow: 0;
   --p: 0;
   position: relative;
-  height: 420vh;
+  height: 340vh;
   background: var(--bg);
 }
 
@@ -248,7 +248,7 @@
    progress line) so the text can never sit on top of the screenshot,
    whatever the height of the browser's toolbars. */
 @media (max-width: 720px) {
-  .sshow { height: 380vh; }
+  .sshow { height: 300vh; }
   .sshow-stage {
     height: 100vh;
     height: 100lvh;
