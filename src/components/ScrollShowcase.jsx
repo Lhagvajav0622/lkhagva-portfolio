@@ -17,6 +17,12 @@ const SLIDES = [
     img: 'projects/dugtui/slide-1.jpg',
     en: { title: 'Dugtui', desc: 'Digital letters with music and effects.' },
     mn: { title: 'Дугтуй', desc: 'Хөгжимтэй, эффекттэй цахим захидал.' },
+    // Real usage figures as of 1 Dec 2026. Update by hand when they change.
+    stats: [
+      { value: '220K+', en: 'trees created', mn: 'гацуур үүссэн' },
+      { value: '913K+', en: 'letters written', mn: 'захидал бичигдсэн' },
+      { value: '6.6K', en: 'new trees a day', mn: 'шинэ гацуур өдөрт' },
+    ],
   },
   {
     slug: 'sparta-fitness',
@@ -140,6 +146,13 @@ export default function ScrollShowcase() {
                 <span className="sshow-num">0{i + 1} / 0{SLIDES.length}</span>
                 <h3 className="sshow-title">{c.title}</h3>
                 <p className="sshow-desc">{c.desc}</p>
+                {s.stats && (
+                  <ul className="sshow-stats">
+                    {s.stats.map(st => (
+                      <li key={st.value}><b>{st.value}</b><span>{st[lang] || st.en}</span></li>
+                    ))}
+                  </ul>
+                )}
                 <Link className="sshow-link" to={`/project/${s.slug}`}>{tx.view} <span aria-hidden="true">↗</span></Link>
               </div>
             )

@@ -67,8 +67,9 @@
 .sshow-frame {
   position: relative;
   z-index: 1;
-  width: min(1180px, 90vw, calc((100svh - 230px) * 16 / 9));
-  margin-top: calc((1 - var(--grow)) * 16vh - var(--grow) * 7vh);
+  width: min(1180px, 90vw, calc((100svh - 340px) * 16 / 9));
+  /* Grown, the frame sits centred between the navbar and the captions */
+  margin-top: calc((1 - var(--grow)) * 16vh - var(--grow) * 124px);
   transform: scale(calc(0.52 + var(--grow) * 0.48));
   transform-origin: 50% 50%;
   border-radius: calc(26px - var(--grow) * 10px);
@@ -139,7 +140,7 @@
   z-index: 2;
   left: 0; right: 0;
   bottom: 44px;
-  height: 108px;
+  height: 150px;
   pointer-events: none;
 }
 .sshow-cap {
@@ -147,8 +148,10 @@
   inset: 0;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas: "num num link" "title desc link";
+  grid-template-areas: "num num link" "title desc link" "stats stats link";
+  grid-template-rows: auto auto 1fr;
   align-items: end;
+  align-content: start;
   column-gap: 20px;
   width: min(1180px, 90vw);
   margin: 0 auto;
@@ -192,6 +195,35 @@
 }
 .sshow-link:hover { background: var(--accent); color: #fff; }
 
+.sshow-stats {
+  grid-area: stats;
+  align-self: start;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sshow-stats li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.72);
+  white-space: nowrap;
+}
+.sshow-stats b {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
 /* Progress line */
 .sshow-progress {
   position: absolute;
@@ -225,15 +257,19 @@
   .sshow-dots i { width: 7px; height: 7px; }
   .sshow-url { height: 16px; }
   .sshow-url span { font-size: 0.6rem; }
-  .sshow-caps { bottom: 48px; height: 190px; }
+  .sshow-caps { bottom: 48px; height: 270px; }
   .sshow-cap {
     width: 92vw;
     grid-template-columns: 1fr;
-    grid-template-areas: "num" "title" "desc" "link";
+    grid-template-areas: "num" "title" "desc" "stats" "link";
+    grid-template-rows: none;
     align-items: start;
     align-content: start;
     row-gap: 6px;
   }
   .sshow-link { justify-self: start; margin-top: 10px; }
+  .sshow-stats { margin-top: 6px; gap: 6px; }
+  .sshow-stats li { padding: 5px 11px; font-size: 0.72rem; }
+  .sshow-stats b { font-size: 0.92rem; }
   .sshow-progress { width: 92vw; }
 }
