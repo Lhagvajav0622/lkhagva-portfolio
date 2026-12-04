@@ -54,10 +54,10 @@ function FeaturedCard({ project, onClick, t }) {
           : <div className="pc-img-fallback" style={{ background: project.color || '#ddd' }} />
         }
         <div className={`pc-overlay${hovered ? ' visible' : ''}`} />
-        {project.featured && <span className="pc-featured-badge">{t.portfolio.featured}</span>}
       </div>
 
       <div className="pc-body pc-body--featured">
+        {project.featured && <span className="pc-featured-badge">{t.portfolio.featured}</span>}
         <Tags tags={project.tags} />
         <h3 className="pc-title pc-title--featured">{project.title}</h3>
         <p className="pc-desc">{project.description}</p>
