@@ -107,19 +107,20 @@ const STATS = [['6', 'statBeds'], [1240, 'statArea', 'area'], ['0.48 га', 'sta
 /* ---------- The scroll timeline ---------- */
 
 // One continuous film runs under the whole visit: arrival at the door, the rise
-// to the aerial view, then the dive into the main floor. Scrolling scrubs it.
+// to the aerial view, the dive into the main floor, then the house rebuilding
+// as the camera lands on the rooftop terrace. Scrolling scrubs it.
 // "hold" = a stop you can explore (the film rests on frame f),
 // "film" = travelling from frame f0 to f1, "mix" = a scrubbed dissolve between stills.
-const FILM_COUNT = 129
-const F_ARRIVAL = 0, F_AERIAL = 64, F_MAIN = 128
+const FILM_COUNT = 205
+const F_ARRIVAL = 0, F_AERIAL = 64, F_MAIN = 128, F_ROOF = 204
 const TL = [
   { k: 'hold', scene: 'arrival', f: F_ARRIVAL, len: 1.3 },
   { k: 'film', from: 'arrival', to: 'overview', f0: F_ARRIVAL, f1: F_AERIAL, len: 2.4 },
   { k: 'hold', scene: 'overview', f: F_AERIAL, len: 0.9 },
   { k: 'film', from: 'overview', to: 'main', f0: F_AERIAL, f1: F_MAIN, len: 2.4 },
   { k: 'hold', scene: 'main', f: F_MAIN, len: 1.2 },
-  { k: 'mix', from: 'main', to: 'rooftop', len: 1.0 },
-  { k: 'hold', scene: 'rooftop', len: 1.0 },
+  { k: 'film', from: 'main', to: 'rooftop', f0: F_MAIN, f1: F_ROOF, len: 2.6 },
+  { k: 'hold', scene: 'rooftop', f: F_ROOF, len: 1.0 },
 ]
 let acc = 0
 TL.forEach(s => { s.start = acc; acc += s.len; s.end = acc })
