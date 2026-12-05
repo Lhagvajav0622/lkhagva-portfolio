@@ -16,10 +16,14 @@
   <main class="stage" id="stage" data-view="overview">
     <!-- Scene canvas: two image layers for cross-fades, one video for fly-throughs, hotspots on top -->
     <div class="canvas" id="canvas">
-      <img class="layer is-on" id="layerA" alt="" draggable="false" />
-      <img class="layer" id="layerB" alt="" draggable="false" />
+      <!-- .drift slowly breathes; pictures, light shimmer and hotspots move together -->
+      <div class="drift" id="drift">
+        <img class="layer is-on" id="layerA" alt="" draggable="false" />
+        <img class="layer" id="layerB" alt="" draggable="false" />
+        <canvas class="glim" id="glim" width="960" height="543" aria-hidden="true"></canvas>
+        <div class="spots" id="spots"></div>
+      </div>
       <video class="layer layer-video" id="fly" muted playsinline preload="none"></video>
-      <div class="spots" id="spots"></div>
     </div>
     <div class="shade" aria-hidden="true"></div>
 
@@ -63,7 +67,7 @@
     <section class="panel" id="panel" aria-live="polite">
       <div class="panel-list" id="panelList">
         <p class="panel-kicker" id="panelKicker"></p>
-        <div class="chips" id="chips"></div>
+        <div class="cards" id="cards"></div>
       </div>
       <div class="panel-room" id="panelRoom">
         <div class="room-main">
@@ -82,6 +86,21 @@
         </div>
       </div>
     </section>
+
+    <aside class="drawer" id="drawer" aria-live="polite">
+      <button class="drawer-photo" id="dPhoto" type="button" aria-label="Open"></button>
+      <div class="drawer-body">
+        <button class="back" id="dBack" type="button"></button>
+        <p class="drawer-kicker" id="dKicker"></p>
+        <h2 id="dName"></h2>
+        <dl class="specs" id="dSpecs"></dl>
+        <div class="drawer-actions">
+          <button class="pill solid" id="dWalk" type="button"></button>
+          <button class="pill ghost" id="dBook" type="button" data-t="book"></button>
+        </div>
+        <div class="thumbs" id="dThumbs"></div>
+      </div>
+    </aside>
 
     <div class="hovercard" id="hovercard" aria-hidden="true">
       <div class="hc-img" id="hcImg"></div>

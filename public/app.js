@@ -5,6 +5,7 @@
 
 const IMG_RATIO = 2400 / 1357
 const M2_TO_FT2 = 10.7639
+const DRAWER_W = 400
 
 /* ---------- Content ---------- */
 
@@ -28,6 +29,7 @@ const T = {
     fDemo: 'Демо сайт: энэ форм мэдээлэл хадгалахгүй, илгээхгүй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
     unit: 'м²',
+    specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', lv_arrival: 'Гадна талбай',
   },
   en: {
     brand: 'KHYAR', brandSub: 'Zaisan · Ulaanbaatar', contact: 'Contact',
@@ -48,6 +50,7 @@ const T = {
     fDemo: 'Demo site: this form does not store or send anything.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
     unit: 'sq ft',
+    specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', lv_arrival: 'Arrival court',
   },
 }
 
@@ -99,11 +102,13 @@ const STATS = [['6', 'statBeds'], [1240, 'statArea', 'area'], ['0.48 га', 'sta
 
 // Fly-through clips played when leaving the overview
 const FLIGHTS = { main: 'vid/fly-plan.mp4', arrival: 'vid/fly-arrival.mp4' }
+// ...and the same clips reversed, for flying back out to it
+const FLIGHTS_BACK = { main: 'vid/fly-plan-rev.mp4', arrival: 'vid/fly-arrival-rev.mp4' }
 
 /* ---------- State ---------- */
 
 const $ = id => document.getElementById(id)
-const stage = $('stage'), canvas = $('canvas'), spotsEl = $('spots')
+const stage = $('stage'), canvas = $('canvas'), spotsEl = $('spots'), drift = $('drift')
 const layers = [$('layerA'), $('layerB')]
 const fly = $('fly')
 
@@ -141,7 +146,14 @@ function layout() {
   let w = W, h = W / IMG_RATIO
   if (h < H) { h = H; w = H * IMG_RATIO }
   const maxShift = w - W
-  const x = -clamp(state.panX * w - W / 2, 0, maxShift)
+  let x = -clamp(state.panX * w - W / 2, 0, maxShift)
+  // On wide screens the room drawer covers the left edge, so the chosen room
+  // is centred in the space that is left (the picture may slide under the drawer).
+  const drawerW = (state.room >= 0 && !small()) ? DRAWER_W : 0
+  if (drawerW) {
+    const sx = SCENES[state.scene].spots[state.room].x
+    x = clamp((W + drawerW) / 2 - sx * w, W - w, drawerW)
+  }
   const y = -(h - H) * 0.5
   geo = { w, h, x, y }
   canvas.style.width = w + 'px'
@@ -199,16 +211,40 @@ function renderPanel() {
 
   if (state.scene === 'overview') return
   $('panelKicker').textContent = t('scene_' + state.scene)
-  $('chips').innerHTML = sc.spots.map((s, i) =>
-    `<button type="button" data-i="${i}"><i>${i + 1}</i>${roomText(s)[0]}</button>`).join('')
-  $('chips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectRoom(+b.dataset.i)))
+  $('cards').innerHTML = sc.spots.map((s, i) => {
+    const v = spotVisual(s)
+    return `<button type="button" data-i="${i}">
+      <span class="card-img" style="background-image:url(${v.image});background-size:${v.size};background-position:${v.pos}"></span>
+      <span class="card-txt"><b><i>${i + 1}</i>${roomText(s)[0]}</b><em>${areaText(s.area)}</em></span>
+    </button>`
+  }).join('')
+  $('cards').querySelectorAll('button').forEach(b => b.addEventListener('click', () => selectRoom(+b.dataset.i)))
 
   if (state.room >= 0) {
     const s = sc.spots[state.room]
-    $('roomNum').textContent = String(state.room + 1).padStart(2, '0')
+    const num = String(state.room + 1).padStart(2, '0')
+    const walkLabel = s.photo ? t('walk') : t('walkZoom')
+    // Bottom sheet (phones)
+    $('roomNum').textContent = num
     $('roomName').textContent = roomText(s)[0]
     $('roomMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
-    $('walkBtn').textContent = s.photo ? t('walk') : t('walkZoom')
+    $('walkBtn').textContent = walkLabel
+    // Side drawer (wide screens)
+    const vs = visuals(s)
+    setBg($('dPhoto'), vs[0], true)
+    $('dBack').textContent = t('back')
+    $('dKicker').textContent = `${t('lv_' + state.scene)} · ${num}`
+    $('dName').textContent = roomText(s)[0]
+    $('dSpecs').innerHTML =
+      `<div><dt>${t('specArea')}</dt><dd>${areaText(s.area)}</dd></div>` +
+      `<div><dt>${t('specLevel')}</dt><dd>${t('lv_' + state.scene)}</dd></div>` +
+      roomText(s)[1].split(' · ').map(f => `<div class="wide"><dd>${f}</dd></div>`).join('')
+    $('dWalk').textContent = walkLabel
+    $('dThumbs').innerHTML = vs.map((v, k) => `<button type="button" data-k="${k}" aria-label="${k + 1}"></button>`).join('')
+    $('dThumbs').querySelectorAll('button').forEach((b, k) => {
+      setBg(b, vs[k], false)
+      b.addEventListener('click', () => openLightbox(state.room, k))
+    })
   }
   spotsEl.querySelectorAll('.spot').forEach((el, i) => el.classList.toggle('is-on', i === state.room))
 }
@@ -257,29 +293,42 @@ async function goScene(name) {
   stage.classList.add('is-moving')
   state.room = -1
 
-  const flight = from === 'overview' && FLIGHTS[name] && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const clip = calm ? null
+    : from === 'overview' ? FLIGHTS[name]
+    : name === 'overview' ? FLIGHTS_BACK[from]
+    : null
   const target = SCENES[name]
   preload(target.img)
+  stopGlimmer()
 
-  if (flight) {
+  if (clip) {
     // Centre the picture the way the clip is framed, play it, then swap to the still.
-    state.panX = 0.5; layout()
+    canvas.classList.add('is-panning'); state.panX = 0.5; layout()
     spotsEl.innerHTML = ''
     stage.dataset.view = viewOf(name)
-    await playFlight(FLIGHTS[name])
+    restartDrift(true)
+    await playFlight(clip)
     state.scene = name
     await showImage(target.img, true)
+    restartDrift(false)
     fly.classList.remove('is-on')
+    canvas.classList.add('is-panning')
   } else {
+    // Between floors the picture slides the way a lift would move
+    const order = ['main', 'upper', 'rooftop']
+    const d = order.indexOf(name) - order.indexOf(from)
+    drift.dataset.lift = (order.includes(name) && order.includes(from)) ? (d > 0 ? 'up' : 'down') : ''
     state.scene = name
     spotsEl.innerHTML = ''
-    state.panX = target.focus; layout()
+    canvas.classList.add('is-panning'); state.panX = target.focus; layout()
     await showImage(target.img)
   }
 
   state.panX = target.focus; layout()
   renderSpots()
   renderPanel()
+  startGlimmer(target.img)
   stage.classList.remove('is-moving')
   state.busy = false
   history.replaceState(null, '', name === 'overview' ? location.pathname : '#' + name)
@@ -290,6 +339,7 @@ function selectRoom(i) {
   state.room = i
   hideHover()
   if (i >= 0) { state.panX = SCENES[state.scene].spots[i].x; canvas.classList.add('is-panning'); layout() }
+  stage.style.setProperty('--room-x', i >= 0 ? SCENES[state.scene].spots[i].x : 0.5)
   renderPanel()
 }
 
@@ -297,10 +347,25 @@ function selectRoom(i) {
 
 const hover = $('hovercard')
 function spotVisual(s) {
-  // Returns a CSS background for a room: its own render, or a zoom into the scene.
+  // Small CSS background for a room: its own render, or a zoom into the scene.
   if (s.photo) return { image: `img/${s.photo}-t.webp`, size: 'cover', pos: 'center' }
   const z = s.zoom || 3
   return { image: `img/${SCENES[state.scene].img}-m.webp`, size: `${z * 100}%`, pos: `${s.x * 100}% ${s.y * 100}%` }
+}
+// Every picture a room has: its interior render (if any), then where it sits in the scene.
+function visuals(s) {
+  const z = s.zoom || 3
+  const where = { scene: SCENES[state.scene].img, size: `${z * 100}%`, pos: `${s.x * 100}% ${s.y * 100}%` }
+  return s.photo ? [{ photo: s.photo }, where] : [where]
+}
+function setBg(el, v, large) {
+  if (v.photo) {
+    el.style.backgroundImage = `url(img/${v.photo}${large ? '' : '-t'}.webp)`
+    el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'
+  } else {
+    el.style.backgroundImage = `url(img/${v.scene}${large ? '' : '-m'}.webp)`
+    el.style.backgroundSize = v.size; el.style.backgroundPosition = v.pos
+  }
 }
 function showHover(i) {
   const s = SCENES[state.scene].spots[i]
@@ -310,10 +375,10 @@ function showHover(i) {
   $('hcImg').style.backgroundPosition = v.pos
   $('hcName').textContent = roomText(s)[0]
   $('hcMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
-  const px = geo.x + s.x * geo.w, py = geo.y + s.y * geo.h
+  const r = spotsEl.children[i].getBoundingClientRect()
   const W = stage.clientWidth
-  hover.style.left = clamp(px + 26, 12, W - 292) + 'px'
-  hover.style.top = clamp(py - 40, 90, stage.clientHeight - 330) + 'px'
+  hover.style.left = clamp(r.right + 6, 12, W - 292) + 'px'
+  hover.style.top = clamp(r.top - 30, 90, stage.clientHeight - 330) + 'px'
   hover.classList.add('is-on')
 }
 function hideHover() { hover.classList.remove('is-on') }
@@ -322,20 +387,12 @@ function hideHover() { hover.classList.remove('is-on') }
 
 const lb = $('lightbox')
 let lbIndex = 0
-function openLightbox(i) {
+function openLightbox(i, k = 0) {
   lbIndex = i
-  const sc = SCENES[state.scene], s = sc.spots[i]
+  const s = SCENES[state.scene].spots[i]
   const img = $('lbImg')
   img.classList.remove('is-in')
-  if (s.photo) {
-    img.style.backgroundImage = `url(img/${s.photo}.webp)`
-    img.style.backgroundSize = 'cover'
-    img.style.backgroundPosition = 'center'
-  } else {
-    img.style.backgroundImage = `url(img/${sc.img}.webp)`
-    img.style.backgroundSize = `${(s.zoom || 3) * 100}%`
-    img.style.backgroundPosition = `${s.x * 100}% ${s.y * 100}%`
-  }
+  setBg(img, visuals(s)[k] || visuals(s)[0], true)
   $('lbName').textContent = roomText(s)[0]
   $('lbMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
   lb.hidden = false
@@ -363,6 +420,85 @@ function openModal() {
 }
 function closeModal() { modal.classList.remove('is-on'); setTimeout(() => { modal.hidden = true }, 300) }
 
+/* ---------- Life: slow drift and shimmering lights ---------- */
+
+function restartDrift(hold) {
+  // hold = keep the picture perfectly still (while a clip plays over it)
+  drift.style.animation = 'none'
+  void drift.offsetWidth
+  drift.style.animation = hold ? 'none' : ''
+}
+
+// The shimmer finds the warm lights and the pool water in each picture and
+// makes them twinkle, so a still render feels alive.
+const glim = $('glim'), gctx = glim.getContext('2d')
+let glimPoints = [], glimRaf = 0, glimLast = 0, glimToken = 0
+const sprite = (r, g, b) => {
+  const c = document.createElement('canvas'); c.width = c.height = 64
+  const x = c.getContext('2d'), grd = x.createRadialGradient(32, 32, 0, 32, 32, 32)
+  grd.addColorStop(0, `rgba(${r},${g},${b},1)`); grd.addColorStop(0.35, `rgba(${r},${g},${b},0.35)`); grd.addColorStop(1, `rgba(${r},${g},${b},0)`)
+  x.fillStyle = grd; x.fillRect(0, 0, 64, 64)
+  return c
+}
+const SPRITES = { warm: sprite(255, 214, 150), water: sprite(170, 240, 255) }
+
+function stopGlimmer() {
+  glimToken++
+  cancelAnimationFrame(glimRaf); glimRaf = 0
+  glim.classList.remove('is-on')
+}
+function startGlimmer(name) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const token = ++glimToken
+  const img = new Image()
+  img.onload = () => {
+    if (token !== glimToken) return
+    const w = 240, h = 136, c = document.createElement('canvas'); c.width = w; c.height = h
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h)
+    let d
+    try { d = x.getImageData(0, 0, w, h).data } catch { return }
+    const warm = [], water = []
+    for (let i = 0; i < w * h; i++) {
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]
+      if (r > 228 && g > 160 && b < 150 && r - b > 95) warm.push(i)
+      else if (b > 150 && g > 140 && r < 120) water.push(i)
+    }
+    const pick = (arr, n, type) => {
+      const out = []
+      for (let k = 0; k < n && arr.length; k++) {
+        const i = arr[(Math.random() * arr.length) | 0]
+        out.push({ x: (i % w) / w, y: ((i / w) | 0) / h, type, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.8, sz: type === 'warm' ? 5 + Math.random() * 9 : 8 + Math.random() * 14 })
+      }
+      return out
+    }
+    glimPoints = pick(warm, 130, 'warm').concat(pick(water, 70, 'water'))
+    glim.classList.add('is-on')
+    const frame = now => {
+      if (token !== glimToken) return
+      glimRaf = requestAnimationFrame(frame)
+      if (now - glimLast < 42 || document.hidden || !lb.hidden) return
+      glimLast = now
+      const tt = now / 1000, W = glim.width, H = glim.height
+      gctx.clearRect(0, 0, W, H)
+      gctx.globalCompositeOperation = 'lighter'
+      for (const p of glimPoints) {
+        const wave = Math.sin(tt * p.sp + p.ph)
+        if (p.type === 'warm') {
+          gctx.globalAlpha = 0.05 + 0.3 * Math.max(0, wave) ** 3
+          gctx.drawImage(SPRITES.warm, p.x * W - p.sz, p.y * H - p.sz, p.sz * 2, p.sz * 2)
+        } else {
+          gctx.globalAlpha = 0.04 + 0.2 * Math.max(0, wave) ** 2
+          const dx = Math.sin(tt * 0.5 + p.ph) * 6
+          gctx.drawImage(SPRITES.water, p.x * W - p.sz + dx, p.y * H - p.sz * 0.5, p.sz * 2, p.sz)
+        }
+      }
+      gctx.globalAlpha = 1
+    }
+    glimRaf = requestAnimationFrame(frame)
+  }
+  img.src = `img/${name}-t.webp`
+}
+
 /* ---------- Wiring ---------- */
 
 $('brand').addEventListener('click', () => goScene('overview'))
@@ -374,9 +510,13 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 document.querySelectorAll('#floors button').forEach(b => b.addEventListener('click', () => {
   goScene(b.dataset.floor === 'roof' ? 'rooftop' : b.dataset.floor)
 }))
-$('backBtn').addEventListener('click', () => { state.room = -1; state.panX = SCENES[state.scene].focus; layout(); renderPanel() })
+$('backBtn').addEventListener('click', () => { state.room = -1; canvas.classList.add('is-panning'); state.panX = SCENES[state.scene].focus; layout(); renderPanel() })
 $('walkBtn').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
 $('bookBtn').addEventListener('click', openModal)
+$('dBook').addEventListener('click', openModal)
+$('dWalk').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
+$('dPhoto').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
+$('dBack').addEventListener('click', () => $('backBtn').click())
 $('contactBtn').addEventListener('click', openModal)
 $('lbClose').addEventListener('click', closeLightbox)
 $('lbPrev').addEventListener('click', () => stepLightbox(-1))
@@ -434,6 +574,7 @@ function start() {
   applyText()
   renderSpots()
   renderPanel()
+  startGlimmer(SCENES[state.scene].img)
   // Warm up the next likely pictures and the fly-through once the page is idle.
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200))
   idle(() => {
