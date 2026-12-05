@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>Хяр · Фонтын сонголтууд</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="type.css" />
+  <style>
+    html, body { height: auto; overflow: auto; background: #0b0d12; }
+    body { font-family: system-ui, sans-serif; padding: 28px 18px 60px; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .tp-head h1 { font-size: 1.5rem; font-weight: 700; }
+    .tp-head p { margin-top: 8px; color: var(--ink-dim); font-size: 0.92rem; line-height: 1.55; max-width: 62ch; }
+    .grid { display: grid; gap: 34px; margin-top: 30px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); }
+    .opt > header b { font-size: 1.05rem; }
+    .opt > header span { display: block; margin-top: 3px; font-size: 0.8rem; color: var(--gold); }
+    .opt > header p { margin: 6px 0 12px; font-size: 0.85rem; color: var(--ink-dim); line-height: 1.5; }
+    .spec { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #10131a; }
+    .shot { position: relative; padding: 18px 20px 24px; min-height: 380px; display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(to top, rgba(7,8,11,0.92), rgba(7,8,11,0.25) 55%, rgba(7,8,11,0.5)), url(img/hero-m.webp) center/cover; }
+    .spec .intro { position: static; opacity: 1; transform: none; width: auto; pointer-events: auto; }
+    .spec .intro h1, .spec .intro h1 { font-size: 5rem; }
+    .spec[data-type="a"] .intro h1 { font-size: 7.4rem; } .spec[data-type="b"] .intro h1 { font-size: 5.2rem; }
+    .spec[data-type="c"] .intro h1 { font-size: 5.4rem; } .spec[data-type="d"] .intro h1 { font-size: 4.6rem; } .spec[data-type="e"] .intro h1 { font-size: 4rem; }
+    .spec .lead { font-size: 0.95rem; }
+    .spec .pill { display: inline-flex; align-items: center; }
+    .rows { padding: 20px; display: grid; gap: 18px; }
+    .spec .room-head { display: flex; align-items: center; gap: 16px; }
+    .spec .room-head p { margin-top: 4px; font-size: 0.82rem; color: var(--ink-dim); }
+    .spec .outro { position: static; opacity: 1; transform: none; width: auto; pointer-events: auto; }
+    .spec .outro h2 { margin: 0; font-size: 2rem; }
+    .spec[data-type="a"] .outro h2 { font-size: 2.9rem; } .spec[data-type="e"] .outro h2 { font-size: 1.45rem; } .spec[data-type="d"] .outro h2 { font-size: 1.75rem; }
+    .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+    .go { display: inline-block; margin-top: 12px; color: var(--gold); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tp-head">
+      <h1>Фонтын 5 сонголт</h1>
+      <p>Бүгд монгол ө, ү үсэгтэй. Доорх холбоосоор сайтыг тухайн фонттойгоор бүтнээр нь нээж үзнэ. Таалагдсан үсгээ (A–E) хэлээрэй.</p>
+    </div>
+    <div class="grid">
+  <section class="opt">
+    <header><b>A · Нягт өндөр</b><span>Fira Sans Extra Condensed + Commissioner</span><p>Зурагт хуудас шиг шахсан том үсэг. Барилга, архитектурын сэтгүүлийн хэв маяг.</p></header>
+    <div class="spec" data-type="a">
+      <div class="shot">
+        <div class="brand"><b>ХЯР</b><span>Зайсан · Улаанбаатар</span></div>
+        <div class="intro">
+          <p class="kicker">Ганц айлын вилла · Зайсангийн энгэр</p>
+          <h1>Хяр</h1>
+          <p class="lead">Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла.</p>
+          <div class="intro-row"><span class="pill solid big">Байшинг үзэх</span></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="room-head"><span class="room-num">01</span><div><h2>Зочны том өрөө</h2><p>96 м² · Ил зуух · Хотын үзэмж</p></div></div>
+        <div class="outro"><h2>Таны төсөлд ч ийм сайт хийж өгнө</h2></div>
+        <div class="acts"><span class="pill solid">Дотогш орох</span><span class="pill ghost">Үзлэг товлох</span></div>
+      </div>
+    </div>
+    <a class="go" href="./?type=a">Сайт дээр бүтнээр нь үзэх →</a>
+  </section>
+  <section class="opt">
+    <header><b>B · Зураг төслийн</b><span>Advent Pro + IBM Plex Mono</span><p>Нарийн, өндөр үсэг ба ажлын зургийн тэмдэглэгээ шиг моно шошго.</p></header>
+    <div class="spec" data-type="b">
+      <div class="shot">
+        <div class="brand"><b>ХЯР</b><span>Зайсан · Улаанбаатар</span></div>
+        <div class="intro">
+          <p class="kicker">Ганц айлын вилла · Зайсангийн энгэр</p>
+          <h1>Хяр</h1>
+          <p class="lead">Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла.</p>
+          <div class="intro-row"><span class="pill solid big">Байшинг үзэх</span></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="room-head"><span class="room-num">01</span><div><h2>Зочны том өрөө</h2><p>96 м² · Ил зуух · Хотын үзэмж</p></div></div>
+        <div class="outro"><h2>Таны төсөлд ч ийм сайт хийж өгнө</h2></div>
+        <div class="acts"><span class="pill solid">Дотогш орох</span><span class="pill ghost">Үзлэг товлох</span></div>
+      </div>
+    </div>
+    <a class="go" href="./?type=b">Сайт дээр бүтнээр нь үзэх →</a>
+  </section>
+  <section class="opt">
+    <header><b>C · Нэг гэр бүл</b><span>Ysabeau SC + Ysabeau Office</span><p>Сериф биш ч гар бичмэлийн хэмнэлтэй, жижиг том үсгээр бичсэн гарчиг.</p></header>
+    <div class="spec" data-type="c">
+      <div class="shot">
+        <div class="brand"><b>ХЯР</b><span>Зайсан · Улаанбаатар</span></div>
+        <div class="intro">
+          <p class="kicker">Ганц айлын вилла · Зайсангийн энгэр</p>
+          <h1>Хяр</h1>
+          <p class="lead">Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла.</p>
+          <div class="intro-row"><span class="pill solid big">Байшинг үзэх</span></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="room-head"><span class="room-num">01</span><div><h2>Зочны том өрөө</h2><p>96 м² · Ил зуух · Хотын үзэмж</p></div></div>
+        <div class="outro"><h2>Таны төсөлд ч ийм сайт хийж өгнө</h2></div>
+        <div class="acts"><span class="pill solid">Дотогш орох</span><span class="pill ghost">Үзлэг товлох</span></div>
+      </div>
+    </div>
+    <a class="go" href="./?type=c">Сайт дээр бүтнээр нь үзэх →</a>
+  </section>
+  <section class="opt">
+    <header><b>D · Чулуун бичээс</b><span>Forum + Arsenal</span><p>Ромын багана дээрх сийлбэр маягийн том үсэг, зайтай өрсөн.</p></header>
+    <div class="spec" data-type="d">
+      <div class="shot">
+        <div class="brand"><b>ХЯР</b><span>Зайсан · Улаанбаатар</span></div>
+        <div class="intro">
+          <p class="kicker">Ганц айлын вилла · Зайсангийн энгэр</p>
+          <h1>Хяр</h1>
+          <p class="lead">Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла.</p>
+          <div class="intro-row"><span class="pill solid big">Байшинг үзэх</span></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="room-head"><span class="room-num">01</span><div><h2>Зочны том өрөө</h2><p>96 м² · Ил зуух · Хотын үзэмж</p></div></div>
+        <div class="outro"><h2>Таны төсөлд ч ийм сайт хийж өгнө</h2></div>
+        <div class="acts"><span class="pill solid">Дотогш орох</span><span class="pill ghost">Үзлэг товлох</span></div>
+      </div>
+    </div>
+    <a class="go" href="./?type=d">Сайт дээр бүтнээр нь үзэх →</a>
+  </section>
+  <section class="opt">
+    <header><b>E · Өргөн гротеск</b><span>Roboto Flex (өргөтгөсөн) + Commissioner</span><p>Өргөн, хүнд том үсэг. Орчин үеийн брэндийн хэв маяг.</p></header>
+    <div class="spec" data-type="e">
+      <div class="shot">
+        <div class="brand"><b>ХЯР</b><span>Зайсан · Улаанбаатар</span></div>
+        <div class="intro">
+          <p class="kicker">Ганц айлын вилла · Зайсангийн энгэр</p>
+          <h1>Хяр</h1>
+          <p class="lead">Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла.</p>
+          <div class="intro-row"><span class="pill solid big">Байшинг үзэх</span></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="room-head"><span class="room-num">01</span><div><h2>Зочны том өрөө</h2><p>96 м² · Ил зуух · Хотын үзэмж</p></div></div>
+        <div class="outro"><h2>Таны төсөлд ч ийм сайт хийж өгнө</h2></div>
+        <div class="acts"><span class="pill solid">Дотогш орох</span><span class="pill ghost">Үзлэг товлох</span></div>
+      </div>
+    </div>
+    <a class="go" href="./?type=e">Сайт дээр бүтнээр нь үзэх →</a>
+  </section>
+    </div>
+  </div>
+</body>
+</html>

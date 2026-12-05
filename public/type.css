@@ -1,0 +1,110 @@
+/* Alternative type sets, switched with ?type=a..e (see type.html) */
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-cyrillic-ext-500-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Fira Sans Extra Condensed'; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/fira-sans-extra-condensed-cyrillic-ext-600-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Fira Sans Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-condensed-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Fira Sans Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-condensed-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Fira Sans Condensed'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/fira-sans-condensed-cyrillic-ext-500-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Commissioner'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/commissioner-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Commissioner'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/commissioner-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Commissioner'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/commissioner-cyrillic-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Advent Pro'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/advent-pro-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Advent Pro'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/advent-pro-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Advent Pro'; font-weight: 100 900; font-style: normal; font-display: swap; src: url(fonts/advent-pro-cyrillic-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/ibm-plex-mono-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/ibm-plex-mono-cyrillic-ext-500-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Ysabeau SC'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-sc-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Ysabeau SC'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-sc-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Ysabeau SC'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-sc-cyrillic-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Ysabeau Office'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-office-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-office-cyrillic-wght-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Ysabeau Office'; font-weight: 1 1000; font-style: normal; font-display: swap; src: url(fonts/ysabeau-office-cyrillic-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Forum'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/forum-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Forum'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/forum-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Forum'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/forum-cyrillic-ext-400-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Arsenal'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/arsenal-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Arsenal'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/arsenal-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Arsenal'; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/arsenal-cyrillic-ext-400-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Arsenal'; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/arsenal-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Arsenal'; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/arsenal-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Arsenal'; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/arsenal-cyrillic-ext-700-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+@font-face { font-family: 'Roboto Flex'; font-weight: 100 1000; font-stretch: 25% 151%; font-style: normal; font-display: swap; src: url(fonts/roboto-flex-latin-standard-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Roboto Flex'; font-weight: 100 1000; font-stretch: 25% 151%; font-style: normal; font-display: swap; src: url(fonts/roboto-flex-cyrillic-standard-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Roboto Flex'; font-weight: 100 1000; font-stretch: 25% 151%; font-style: normal; font-display: swap; src: url(fonts/roboto-flex-cyrillic-ext-standard-normal.woff2) format('woff2'); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+
+[data-type="a"], [data-type="a"] body { font-family: 'Commissioner', system-ui, sans-serif; }
+[data-type="a"] .intro h1, [data-type="a"] .outro h2, [data-type="a"] .drawer h2, [data-type="a"] .room-head h2, [data-type="a"] .room-num, [data-type="a"] .lb-cap b, [data-type="a"] .modal-card h2, [data-type="a"] .stats dt, [data-type="a"] .fact b, [data-type="a"] .hc-body b { font-family: 'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.01em; font-style: normal; }
+[data-type="a"] .kicker, [data-type="a"] .pill, [data-type="a"] .rail span, [data-type="a"] .panel-kicker, [data-type="a"] .back, [data-type="a"] .drawer-kicker, [data-type="a"] .lb-hint, [data-type="a"] .scrollhint, [data-type="a"] .brand, [data-type="a"] .demo-note, [data-type="a"] .place, [data-type="a"] .floor-switch button { font-family: 'Fira Sans Condensed', 'Arial Narrow', sans-serif; font-weight: 500; }
+[data-type="a"] .intro h1 { font-size: clamp(5.4rem, 16vw, 13rem); line-height: 0.8; letter-spacing: 0; }
+[data-type="a"] .outro h2 { font-size: clamp(3rem, 7vw, 5.8rem); line-height: 0.9; }
+[data-type="a"] .drawer h2 { font-size: 2.6rem; line-height: 0.95; }
+[data-type="a"] .room-head h2 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); line-height: 1; }
+[data-type="a"] .room-num { font-weight: 500; letter-spacing: 0; }
+[data-type="a"] .lb-cap b { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1; }
+[data-type="a"] .modal-card h2 { font-size: 2.3rem; }
+[data-type="a"] .hc-body b { font-size: 1.35rem; }
+[data-type="a"] .kicker { font-size: 0.82rem; }
+[data-type="a"] .pill { font-size: 0.86rem; letter-spacing: 0.14em; }
+
+[data-type="b"], [data-type="b"] body { font-family: 'Commissioner', system-ui, sans-serif; }
+[data-type="b"] .intro h1, [data-type="b"] .outro h2, [data-type="b"] .drawer h2, [data-type="b"] .room-head h2, [data-type="b"] .room-num, [data-type="b"] .lb-cap b, [data-type="b"] .modal-card h2, [data-type="b"] .stats dt, [data-type="b"] .fact b, [data-type="b"] .hc-body b { font-family: 'Advent Pro', 'Arial Narrow', sans-serif; font-weight: 300; text-transform: uppercase; letter-spacing: 0.08em; font-style: normal; }
+[data-type="b"] .kicker, [data-type="b"] .pill, [data-type="b"] .rail span, [data-type="b"] .panel-kicker, [data-type="b"] .back, [data-type="b"] .drawer-kicker, [data-type="b"] .lb-hint, [data-type="b"] .scrollhint, [data-type="b"] .brand, [data-type="b"] .demo-note, [data-type="b"] .place, [data-type="b"] .floor-switch button { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; }
+[data-type="b"] .intro h1 { font-weight: 200; font-size: clamp(4.4rem, 12vw, 9.6rem); line-height: 0.9; letter-spacing: 0.14em; }
+[data-type="b"] .outro h2 { font-weight: 300; font-size: clamp(2.2rem, 4.8vw, 3.9rem); line-height: 1.02; letter-spacing: 0.05em; }
+[data-type="b"] .drawer h2 { font-size: 2rem; line-height: 1.05; font-weight: 400; }
+[data-type="b"] .room-head h2 { font-weight: 500; font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
+[data-type="b"] .room-num { font-weight: 200; letter-spacing: 0; }
+[data-type="b"] .lb-cap b { font-weight: 400; }
+[data-type="b"] .modal-card h2 { font-weight: 400; }
+[data-type="b"] .hc-body b { font-weight: 500; }
+[data-type="b"] .stats dt, [data-type="b"] .fact b { font-weight: 400; }
+[data-type="b"] .kicker { font-size: 0.66rem; letter-spacing: 0.16em; }
+[data-type="b"] .pill { font-size: 0.7rem; letter-spacing: 0.1em; }
+[data-type="b"] body { font-weight: 300; }
+
+[data-type="c"], [data-type="c"] body { font-family: 'Ysabeau Office', system-ui, sans-serif; }
+[data-type="c"] .intro h1, [data-type="c"] .outro h2, [data-type="c"] .drawer h2, [data-type="c"] .room-head h2, [data-type="c"] .room-num, [data-type="c"] .lb-cap b, [data-type="c"] .modal-card h2, [data-type="c"] .stats dt, [data-type="c"] .fact b, [data-type="c"] .hc-body b { font-family: 'Ysabeau SC', sans-serif; font-weight: 500; letter-spacing: 0.02em; font-style: normal; }
+[data-type="c"] .kicker, [data-type="c"] .pill, [data-type="c"] .rail span, [data-type="c"] .panel-kicker, [data-type="c"] .back, [data-type="c"] .drawer-kicker, [data-type="c"] .lb-hint, [data-type="c"] .scrollhint, [data-type="c"] .brand, [data-type="c"] .demo-note, [data-type="c"] .place, [data-type="c"] .floor-switch button { font-family: 'Ysabeau Office', sans-serif; font-weight: 700; }
+[data-type="c"] .intro h1 { font-weight: 300; font-size: clamp(4.4rem, 12vw, 9.4rem); line-height: 0.9; letter-spacing: 0.03em; }
+[data-type="c"] .outro h2 { font-weight: 400; font-size: clamp(2.5rem, 5.4vw, 4.4rem); line-height: 1; letter-spacing: 0.01em; }
+[data-type="c"] .room-num { font-weight: 300; }
+[data-type="c"] .lead { font-size: clamp(1.05rem, 1.45vw, 1.22rem); }
+[data-type="c"] body { font-size: 1.06rem; }
+[data-type="c"] .kicker { font-size: 0.78rem; }
+[data-type="c"] .pill { font-size: 0.82rem; }
+
+[data-type="d"], [data-type="d"] body { font-family: 'Arsenal', system-ui, sans-serif; }
+[data-type="d"] .intro h1, [data-type="d"] .outro h2, [data-type="d"] .drawer h2, [data-type="d"] .room-head h2, [data-type="d"] .room-num, [data-type="d"] .lb-cap b, [data-type="d"] .modal-card h2, [data-type="d"] .stats dt, [data-type="d"] .fact b, [data-type="d"] .hc-body b { font-family: 'Forum', 'Times New Roman', serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; font-style: normal; }
+[data-type="d"] .kicker, [data-type="d"] .pill, [data-type="d"] .rail span, [data-type="d"] .panel-kicker, [data-type="d"] .back, [data-type="d"] .drawer-kicker, [data-type="d"] .lb-hint, [data-type="d"] .scrollhint, [data-type="d"] .brand, [data-type="d"] .demo-note, [data-type="d"] .place, [data-type="d"] .floor-switch button { font-family: 'Arsenal', sans-serif; font-weight: 700; }
+[data-type="d"] .intro h1 { font-size: clamp(4rem, 11vw, 8.8rem); line-height: 0.92; letter-spacing: 0.16em; }
+[data-type="d"] .outro h2 { font-size: clamp(2rem, 4.4vw, 3.6rem); line-height: 1.08; }
+[data-type="d"] .drawer h2 { font-size: 1.8rem; line-height: 1.12; }
+[data-type="d"] .room-head h2 { font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
+[data-type="d"] .lead { font-size: clamp(1.05rem, 1.45vw, 1.22rem); }
+[data-type="d"] .kicker { font-size: 0.78rem; }
+[data-type="d"] .pill { font-size: 0.8rem; }
+
+[data-type="e"], [data-type="e"] body { font-family: 'Commissioner', system-ui, sans-serif; }
+[data-type="e"] .intro h1, [data-type="e"] .outro h2, [data-type="e"] .drawer h2, [data-type="e"] .room-head h2, [data-type="e"] .room-num, [data-type="e"] .lb-cap b, [data-type="e"] .modal-card h2, [data-type="e"] .stats dt, [data-type="e"] .fact b, [data-type="e"] .hc-body b { font-family: 'Roboto Flex', sans-serif; font-stretch: 151%; font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; font-style: normal; }
+[data-type="e"] .kicker, [data-type="e"] .pill, [data-type="e"] .rail span, [data-type="e"] .panel-kicker, [data-type="e"] .back, [data-type="e"] .drawer-kicker, [data-type="e"] .lb-hint, [data-type="e"] .scrollhint, [data-type="e"] .brand, [data-type="e"] .demo-note, [data-type="e"] .place, [data-type="e"] .floor-switch button { font-family: 'Roboto Flex', sans-serif; font-stretch: 125%; font-weight: 600; }
+[data-type="e"] .intro h1 { font-weight: 800; font-size: clamp(3.4rem, 9.5vw, 7.8rem); line-height: 0.9; letter-spacing: -0.02em; }
+[data-type="e"] .outro h2 { font-size: clamp(1.6rem, 3.5vw, 2.9rem); line-height: 1.08; }
+[data-type="e"] .drawer h2 { font-size: 1.35rem; line-height: 1.15; }
+[data-type="e"] .room-head h2 { font-size: clamp(0.92rem, 1.2vw, 1.05rem); }
+[data-type="e"] .room-num { font-weight: 300; font-stretch: 151%; }
+[data-type="e"] .lb-cap b { font-size: clamp(1.1rem, 2vw, 1.6rem); }
+[data-type="e"] .modal-card h2 { font-size: 1.35rem; }
+[data-type="e"] .hc-body b { font-size: 0.9rem; }
+[data-type="e"] .stats dt, [data-type="e"] .fact b { font-size: clamp(1.1rem, 1.8vw, 1.5rem); }
+
+@media (max-width: 899px) {
+  [data-type="a"] .intro h1, [data-type="a"] .stage.is-fit .intro h1 { font-size: 6.4rem; } [data-type="a"] .outro h2 { font-size: 3.1rem; }
+  [data-type="b"] .intro h1, [data-type="b"] .stage.is-fit .intro h1 { font-size: 4.6rem; } [data-type="b"] .outro h2 { font-size: 2.1rem; }
+  [data-type="c"] .intro h1, [data-type="c"] .stage.is-fit .intro h1 { font-size: 4.8rem; } [data-type="c"] .outro h2 { font-size: 2.4rem; }
+  [data-type="d"] .intro h1, [data-type="d"] .stage.is-fit .intro h1 { font-size: 4rem; }   [data-type="d"] .outro h2 { font-size: 1.9rem; }
+  [data-type="e"] .intro h1, [data-type="e"] .stage.is-fit .intro h1 { font-size: 3.5rem; } [data-type="e"] .outro h2 { font-size: 1.55rem; }
+}
