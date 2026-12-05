@@ -62,31 +62,31 @@ const SCENES = {
   main: {
     img: 'plan-main', focus: 0.5,
     spots: [
-      { x: 0.682, y: 0.336, area: 96, photo: 'r-great', pano: 'p-great', mn: ['Зочны том өрөө', 'Ил зуух · Усан сан руу нээгдэнэ · Хотын үзэмж'], en: ['Great room', 'Fireplace · Opens to the pool · City view'] },
-      { x: 0.480, y: 0.343, area: 74, photo: 'r-kitchen', mn: ['Гал тогоо, хоолны өрөө', 'Чулуун арал · 10 хүний ширээ'], en: ['Kitchen & dining', 'Stone island · Table for ten'] },
-      { x: 0.279, y: 0.368, area: 38, photo: 'r-entrance', mn: ['Үүдний танхим', 'Эргэдэг хаалга · Хөвөгч шат'], en: ['Entrance hall', 'Pivot door · Floating stair'] },
-      { x: 0.721, y: 0.577, area: 88, photo: 'r-spa', mn: ['Спа, дотор усан сан', '15 м усан сан · Саун · Жилийн турш'], en: ['Spa & indoor pool', '15 m lap pool · Sauna · Year-round'] },
-      { x: 0.480, y: 0.577, area: 42, photo: 'r-cinema', mn: ['Гэрийн кино театр', '8 суудал · Дуу тусгаарлалттай'], en: ['Home cinema', 'Eight seats · Acoustically lined'] },
-      { x: 0.300, y: 0.577, area: 36, mn: ['Зочны унтлагын өрөө', 'Өөрийн угаалгын өрөөтэй'], en: ['Guest suite', 'With its own bathroom'] },
+      { x: 0.682, y: 0.336, area: 96, photo: 'r-great', pano: 'p-great', yaw: -0.5, mn: ['Зочны том өрөө', 'Ил зуух · Усан сан руу нээгдэнэ · Хотын үзэмж'], en: ['Great room', 'Fireplace · Opens to the pool · City view'] },
+      { x: 0.480, y: 0.343, area: 74, photo: 'r-kitchen', pano: 'p-kitchen', yaw: 0.75, mn: ['Гал тогоо, хоолны өрөө', 'Чулуун арал · 10 хүний ширээ'], en: ['Kitchen & dining', 'Stone island · Table for ten'] },
+      { x: 0.279, y: 0.368, area: 38, photo: 'r-entrance', pano: 'p-entrance', yaw: 0.31, mn: ['Үүдний танхим', 'Эргэдэг хаалга · Хөвөгч шат'], en: ['Entrance hall', 'Pivot door · Floating stair'] },
+      { x: 0.721, y: 0.577, area: 88, photo: 'r-spa', pano: 'p-spa', yaw: 0.31, mn: ['Спа, дотор усан сан', '15 м усан сан · Саун · Жилийн турш'], en: ['Spa & indoor pool', '15 m lap pool · Sauna · Year-round'] },
+      { x: 0.480, y: 0.577, area: 42, photo: 'r-cinema', pano: 'p-cinema', yaw: 0.0, mn: ['Гэрийн кино театр', '8 суудал · Дуу тусгаарлалттай'], en: ['Home cinema', 'Eight seats · Acoustically lined'] },
+      { x: 0.300, y: 0.577, area: 36, photo: 'r-guest', pano: 'p-guest', yaw: 0.31, mn: ['Зочны унтлагын өрөө', 'Өөрийн угаалгын өрөөтэй'], en: ['Guest suite', 'With its own bathroom'] },
     ],
   },
   upper: {
     img: 'plan-upper', focus: 0.5,
     spots: [
-      { x: 0.682, y: 0.336, area: 62, photo: 'r-primary', mn: ['Мастер унтлагын өрөө', 'Хотын үзэмж · Ил зуух'], en: ['Primary suite', 'City view · Fireplace'] },
-      { x: 0.325, y: 0.336, area: 41, photo: 'r-bath', mn: ['Мастер угаалгын өрөө, хувцасны өрөө', 'Чулуун ванн · Шүршүүр'], en: ['Primary bath & dressing', 'Stone tub · Rain shower'] },
-      { x: 0.534, y: 0.320, area: 22, mn: ['Ажлын өрөө', 'Номын тавиур · Нам гүм'], en: ['Study', 'Library wall · Quiet'] },
-      { x: 0.707, y: 0.545, area: 34, photo: 'r-bed2', mn: ['Унтлагын өрөө 2', 'Шинэсэн ойн үзэмж'], en: ['Bedroom two', 'Larch forest view'] },
-      { x: 0.503, y: 0.545, area: 31, mn: ['Унтлагын өрөө 3', 'Хоёр ортой · Хүүхдийн өрөө'], en: ['Bedroom three', 'Twin beds · Children'] },
-      { x: 0.300, y: 0.545, area: 40, mn: ['Гэр бүлийн амралтын өрөө', 'Зурагт · Буйдан'], en: ['Family lounge', 'Television · Sofa'] },
+      { x: 0.682, y: 0.336, area: 62, photo: 'r-primary', pano: 'p-primary', yaw: 0.5, mn: ['Мастер унтлагын өрөө', 'Хотын үзэмж · Ил зуух'], en: ['Primary suite', 'City view · Fireplace'] },
+      { x: 0.325, y: 0.336, area: 41, photo: 'r-bath', pano: 'p-bath', yaw: 0.0, mn: ['Мастер угаалгын өрөө, хувцасны өрөө', 'Чулуун ванн · Шүршүүр'], en: ['Primary bath & dressing', 'Stone tub · Rain shower'] },
+      { x: 0.534, y: 0.320, area: 22, photo: 'r-study', pano: 'p-study', yaw: -0.19, mn: ['Ажлын өрөө', 'Номын тавиур · Нам гүм'], en: ['Study', 'Library wall · Quiet'] },
+      { x: 0.707, y: 0.545, area: 34, photo: 'r-bed2', pano: 'p-bed2', yaw: -0.31, mn: ['Унтлагын өрөө 2', 'Шинэсэн ойн үзэмж'], en: ['Bedroom two', 'Larch forest view'] },
+      { x: 0.503, y: 0.545, area: 31, photo: 'r-bed3', pano: 'p-bed3', yaw: -0.31, mn: ['Унтлагын өрөө 3', 'Хоёр ортой · Хүүхдийн өрөө'], en: ['Bedroom three', 'Twin beds · Children'] },
+      { x: 0.300, y: 0.545, area: 40, photo: 'r-lounge', pano: 'p-lounge', yaw: -0.31, mn: ['Гэр бүлийн амралтын өрөө', 'Зурагт · Буйдан'], en: ['Family lounge', 'Television · Sofa'] },
     ],
   },
   rooftop: {
     img: 'rooftop', focus: 0.45,
     spots: [
-      { x: 0.300, y: 0.770, area: 58, zoom: 2.0, mn: ['Тэнгэрийн лаунж', 'Галын голомт · Хотын гэрэл'], en: ['Sky lounge', 'Fire pit · City lights'] },
-      { x: 0.430, y: 0.540, area: 44, zoom: 2.4, mn: ['Гадаа хоолны хэсэг', 'Шинэсэн саравч · 8 хүний ширээ'], en: ['Outdoor dining', 'Larch pergola · Table for eight'] },
-      { x: 0.735, y: 0.610, area: 26, zoom: 2.4, mn: ['Халуун ванн', 'Хуш модон ванн · Өвөл ч ажиллана'], en: ['Hot tub', 'Cedar tub · Works in winter too'] },
+      { x: 0.300, y: 0.770, area: 58, zoom: 2.0, photo: 'r-sky', pano: 'p-roof', yaw: -2.07, mn: ['Тэнгэрийн лаунж', 'Галын голомт · Хотын гэрэл'], en: ['Sky lounge', 'Fire pit · City lights'] },
+      { x: 0.430, y: 0.540, area: 44, zoom: 2.4, photo: 'r-dining', pano: 'p-roof', yaw: 0.0, mn: ['Гадаа хоолны хэсэг', 'Шинэсэн саравч · 8 хүний ширээ'], en: ['Outdoor dining', 'Larch pergola · Table for eight'] },
+      { x: 0.735, y: 0.610, area: 26, zoom: 2.4, photo: 'r-tub', pano: 'p-roof', yaw: 1.19, mn: ['Халуун ванн', 'Хуш модон ванн · Өвөл ч ажиллана'], en: ['Hot tub', 'Cedar tub · Works in winter too'] },
     ],
   },
 }
@@ -438,7 +438,7 @@ function spotVisual(s) {
 function visuals(s) {
   const z = s.zoom || 3
   const where = { scene: SCENES[state.scene].img, size: `${z * 100}%`, pos: `${s.x * 100}% ${s.y * 100}%` }
-  return s.photo ? [{ photo: s.photo, pano: s.pano }, where] : [where]
+  return s.photo ? [{ photo: s.photo, pano: s.pano, yaw: s.yaw || 0 }, where] : [where]
 }
 function setBg(el, v, large) {
   if (v.photo) {
@@ -595,7 +595,7 @@ function openLightbox(i, n = 0) {
   pano.on = !!v.pano && panoInit()
   $('lbPano').hidden = !pano.on
   $('lbPano').classList.remove('is-in')
-  if (pano.on) { pano.yaw = -0.5; pano.pitch = 0; pano.vy = pano.vp = 0; pano.auto = true; panoLoad(v.pano) }
+  if (pano.on) { pano.yaw = v.yaw; pano.pitch = 0; pano.vy = pano.vp = 0; pano.auto = true; panoLoad(v.pano) }
   look.on = !!v.photo && !pano.on  // interior renders can be looked around; scene close-ups stay put
   lb.classList.toggle('can-look', look.on || pano.on)
   lb.querySelector('.lb-hint').textContent = t(pano.on ? 'panoHint' : 'lookHint')
