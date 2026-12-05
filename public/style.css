@@ -306,3 +306,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
   .lb-img.is-in { transition: opacity 0.4s ease; }
   .canvas.is-panning { transition: none; }
 }
+
+/* ---------- Upright phones: the picture is a fitted band, not a full-screen crop ---------- */
+.stage.is-fit .canvas {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+.stage.is-fit .shade { background: linear-gradient(to bottom, rgba(8,10,14,0.5) 0, rgba(8,10,14,0) 16%); }
+.stage.is-fit .shade::after { background: linear-gradient(to top, rgba(8,10,14,0.9) 0, rgba(8,10,14,0.55) 30%, rgba(8,10,14,0) 46%); }
+.stage.is-fit .intro h1 { font-size: 3.2rem; }

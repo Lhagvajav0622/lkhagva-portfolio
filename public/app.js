@@ -226,7 +226,13 @@ let geo = { w: 0, h: 0, x: 0, y: 0 }, curX = null
 function layout(pan, snap) {
   const W = stage.clientWidth, H = stage.clientHeight
   let w = W, h = W / IMG_RATIO
-  if (h < H) { h = H; w = H * IMG_RATIO }
+  // Tall screens (phones held upright): filling the screen would crop the house
+  // down to one side of it, so the picture is fitted as a wide band instead and
+  // the whole building stays in view.
+  const fit = W / H < 0.9
+  if (fit) { w = W * 1.5; h = w / IMG_RATIO }
+  else if (h < H) { h = H; w = H * IMG_RATIO }
+  stage.classList.toggle('is-fit', fit)
   let x = -clamp(pan * w - W / 2, 0, w - W)
   // On wide screens the room drawer covers the left edge, so the chosen room
   // is centred in the space that is left (the picture may slide under the drawer).
@@ -236,7 +242,8 @@ function layout(pan, snap) {
   }
   curX = (curX === null || snap) ? x : lerp(curX, x, 0.12)
   if (Math.abs(curX - x) < 0.3) curX = x
-  const y = -(h - H) * 0.5
+  // the band sits between the top bar and the bottom sheet
+  const y = fit ? Math.max(84, (84 + (H - 230)) / 2 - h / 2) : -(h - H) * 0.5
   if (geo.w !== w || geo.h !== h) { canvas.style.width = w + 'px'; canvas.style.height = h + 'px' }
   canvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
   geo = { w, h, x: curX, y }
