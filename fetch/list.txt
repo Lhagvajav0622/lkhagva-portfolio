@@ -14,3 +14,4 @@ r-cinema.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJ
 r-entrance.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095743_19a9b446-2dc9-43ac-a183-a6802a15a0a3.png
 fly-plan.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095900_603c2118-7ea4-457f-8cb5-cb410044140d.mp4
 fly-arrival.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095900_0e1feb81-901b-4170-99af-745215dcaf76.mp4
+fly-roof.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_121329_8f22bd1a-f9b2-49b1-9cd1-fe1f6b13a5f9.mp4
