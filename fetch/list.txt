@@ -1,1 +1,9 @@
 hero.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095316_735fd326-466c-4a37-b5ac-01aca0ce4182.png
+hero2k.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095531_bac2fea9-efd8-4ffa-89dd-f2563ccf9728.png
+arrival.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095529_e43faaa4-1126-42d9-a5f5-fb101cac315b.png
+plan-upper.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095530_1e78c574-7197-47ca-80e2-84df7f8ff94f.png
+plan-main.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095531_33b1eb6c-3f8c-4b8b-b0a9-1c9b70ba9fee.png
+rooftop.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095532_4e7f2397-c14f-40b3-be53-871a945c9aef.png
+r-primary.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095555_54610528-2128-47b6-876a-7304c2f51a21.png
+r-bath.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095556_f4779d34-c09d-4deb-9806-6381e7cdf157.png
+r-spa.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095556_589671f7-c98f-424a-9b2b-1ddeb15ee4fa.png
