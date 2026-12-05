@@ -1,0 +1,27 @@
+# Helper for this demo branch: downloads generated media listed in fetch/list.txt
+# (one "name url" per line) into fetch/in/ and commits them.
+name: Fetch media
+on:
+  push:
+    branches: [villa-demo]
+    paths: ['fetch/list.txt']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p fetch/in
+          while read -r NAME URL; do
+            [ -z "$NAME" ] && continue
+            case "$URL" in https://*.cloudfront.net/*) ;; *) echo "skip $NAME"; continue;; esac
+            case "$NAME" in *[!a-zA-Z0-9._-]*) echo "bad name"; continue;; esac
+            [ -f "fetch/in/$NAME" ] || curl -fsSL --max-time 180 -o "fetch/in/$NAME" "$URL"
+          done < fetch/list.txt
+          ls -la fetch/in
+          git config user.name "Lhagvajav0622"
+          git config user.email "Lhagvajav0622@users.noreply.github.com"
+          git add fetch/in && (git commit -m "media: fetched" && git push || echo "nothing new")
