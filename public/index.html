@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- The page is as tall as the journey; the stage stays fixed and scroll drives it -->
+  <div id="spacer" aria-hidden="true"></div>
   <main class="stage" id="stage" data-view="overview">
     <!-- Scene canvas: two image layers for cross-fades, one video for fly-throughs, hotspots on top -->
     <div class="canvas" id="canvas">
@@ -20,10 +22,10 @@
       <div class="drift" id="drift">
         <img class="layer is-on" id="layerA" alt="" draggable="false" />
         <img class="layer" id="layerB" alt="" draggable="false" />
+        <canvas class="film" id="film" width="1280" height="720" aria-hidden="true"></canvas>
         <canvas class="glim" id="glim" width="960" height="543" aria-hidden="true"></canvas>
         <div class="spots" id="spots"></div>
       </div>
-      <video class="layer layer-video" id="fly" muted playsinline preload="none"></video>
     </div>
     <div class="shade" aria-hidden="true"></div>
 
@@ -39,17 +41,9 @@
       </div>
     </header>
 
-    <nav class="tabs" id="tabs" aria-label="Views">
-      <button type="button" data-view="residence" data-t="tabResidence"></button>
-      <button type="button" data-view="rooftop" data-t="tabRooftop"></button>
-      <button type="button" data-view="arrival" data-t="tabArrival"></button>
-    </nav>
-
-    <div class="floors" id="floors" aria-label="Floors">
-      <button type="button" data-floor="roof" data-t="floorRoof"></button>
-      <button type="button" data-floor="upper" data-t="floorUpper"></button>
-      <button type="button" data-floor="main" data-t="floorMain"></button>
-    </div>
+    <!-- Where you are on the journey; click a stop to glide there -->
+    <nav class="rail" id="rail" aria-label="Stops"></nav>
+    <div class="progress" aria-hidden="true"><span></span></div>
 
     <!-- Overview -->
     <section class="intro" id="intro">
@@ -62,6 +56,7 @@
       </div>
       <dl class="stats" id="stats"></dl>
     </section>
+    <div class="scrollhint" aria-hidden="true"><span data-t="scrollHint"></span><i></i></div>
 
     <!-- Room list / selected room -->
     <section class="panel" id="panel" aria-live="polite">

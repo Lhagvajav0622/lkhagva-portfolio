@@ -1,5 +1,7 @@
 /* Khyar · Zaisan — interactive villa concept demo.
-   One stage, five scenes (overview, two floor cutaways, rooftop, arrival).
+   The whole visit is driven by scrolling: the page is tall, the stage is fixed,
+   and the scroll position walks a timeline of stills, cross-fades and two
+   fly-through films that are scrubbed frame by frame.
    Every scene is a 16:9 render; hotspots are placed in image coordinates and
    the canvas is scaled to cover the screen, so the dots stay glued to the rooms. */
 
@@ -16,7 +18,7 @@ const T = {
     floorRoof: 'Дээвэр', floorUpper: '2-р давхар', floorMain: '1-р давхар',
     introKicker: 'Ганц айлын вилла · Зайсангийн энгэр',
     introTitle: 'Хяр',
-    introLead: 'Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла. Давхар бүрээр нь орж, өрөө бүрийг дотроос нь үзээрэй.',
+    introLead: 'Богд уулын хярд, хотын гэрлийн дээр орших гурван түвшинтэй вилла. Доош гүйлгэхэд байшин дундуур аялна.',
     introCta: 'Байшинг үзэх', introPlace: 'Зайсан, Хан-Уул дүүрэг',
     statBeds: 'унтлагын өрөө', statArea: 'нийт талбай', statLand: 'газар', statLevels: 'түвшин + дээвэр',
     rooms: 'Өрөөнүүд', back: '← Өрөөнүүд', walk: 'Дотогш орох', walkZoom: 'Ойртуулж үзэх', book: 'Үзлэг товлох',
@@ -29,6 +31,7 @@ const T = {
     fDemo: 'Демо сайт: энэ форм мэдээлэл хадгалахгүй, илгээхгүй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
     unit: 'м²',
+    scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм',
     specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', lv_arrival: 'Гадна талбай',
   },
   en: {
@@ -37,7 +40,7 @@ const T = {
     floorRoof: 'Roof', floorUpper: 'Upper', floorMain: 'Main',
     introKicker: 'Single residence · Zaisan ridge',
     introTitle: 'Khyar',
-    introLead: 'A three-level villa on the Bogd Khan ridge, above the lights of the city. Step through it floor by floor and look inside every room.',
+    introLead: 'A three-level villa on the Bogd Khan ridge, above the lights of the city. Scroll down to travel through the house.',
     introCta: 'Explore the residence', introPlace: 'Zaisan, Khan-Uul district',
     statBeds: 'bedrooms', statArea: 'total interior', statLand: 'plot', statLevels: 'levels + rooftop',
     rooms: 'Rooms', back: '← Room list', walk: 'Walk inside', walkZoom: 'Take a closer look', book: 'Book a viewing',
@@ -50,6 +53,7 @@ const T = {
     fDemo: 'Demo site: this form does not store or send anything.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
     unit: 'sq ft',
+    scrollHint: 'Scroll down', railOverview: 'Overview',
     specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', lv_arrival: 'Arrival court',
   },
 }
@@ -100,28 +104,51 @@ const SCENES = {
 
 const STATS = [['6', 'statBeds'], [1240, 'statArea', 'area'], ['0.48 га', 'statLand', 'land'], ['3', 'statLevels']]
 
-// Fly-through clips played when leaving the overview
-const FLIGHTS = { main: 'vid/fly-plan.mp4', arrival: 'vid/fly-arrival.mp4' }
-// ...and the same clips reversed, for flying back out to it
-const FLIGHTS_BACK = { main: 'vid/fly-plan-rev.mp4', arrival: 'vid/fly-arrival-rev.mp4' }
+/* ---------- The scroll timeline ---------- */
+
+// Lengths are in screen heights. "hold" = a scene you can explore,
+// "film" = a fly-through scrubbed by scroll, "mix" = a scrubbed cross-fade.
+const TL = [
+  { k: 'hold', scene: 'overview', len: 0.7 },
+  { k: 'film', film: 'plan', from: 'overview', to: 'main', len: 2.0 },
+  { k: 'hold', scene: 'main', len: 1.1 },
+  { k: 'mix', from: 'main', to: 'upper', fx: 'lift', len: 1.0 },
+  { k: 'hold', scene: 'upper', len: 1.1 },
+  { k: 'mix', from: 'upper', to: 'rooftop', fx: 'rise', len: 1.0 },
+  { k: 'hold', scene: 'rooftop', len: 1.1 },
+  { k: 'mix', from: 'rooftop', to: 'overview', fx: 'pull', len: 0.9 },
+  { k: 'film', film: 'arrival', from: 'overview', to: 'arrival', len: 2.0 },
+  { k: 'hold', scene: 'arrival', len: 1.0 },
+]
+let acc = 0
+TL.forEach(s => { s.start = acc; acc += s.len; s.end = acc })
+const TOTAL = acc
+// Where each stop sits on the timeline (used by the rail and the buttons)
+const STOPS = [
+  { scene: 'overview', label: 'railOverview', at: 0 },
+  { scene: 'main', label: 'lv_main', at: TL[2].start + 0.45 },
+  { scene: 'upper', label: 'lv_upper', at: TL[4].start + 0.45 },
+  { scene: 'rooftop', label: 'lv_rooftop', at: TL[6].start + 0.45 },
+  { scene: 'arrival', label: 'lv_arrival', at: TL[9].start + 0.5 },
+]
+const FILM_FRAMES = 65
 
 /* ---------- State ---------- */
 
 const $ = id => document.getElementById(id)
 const stage = $('stage'), canvas = $('canvas'), spotsEl = $('spots'), drift = $('drift')
 const layers = [$('layerA'), $('layerB')]
-const fly = $('fly')
+const filmEl = $('film'), fctx = filmEl.getContext('2d')
 
 const state = {
-  lang: (navigator.language || 'mn').toLowerCase().startsWith('mn') ? 'mn' : (localStorage_get('lang') || 'mn'),
+  lang: localStorage_get('lang') || 'mn',
   unit: localStorage_get('unit') || 'm2',
-  scene: 'overview',
-  room: -1,          // index into the scene's spots, -1 = none
-  layer: 0,
-  panX: 0.5,         // which fraction of the image is centred when it is wider than the screen
-  busy: false,
+  scene: 'overview',   // the scene that is currently explorable ('' while travelling)
+  near: 'overview',    // the stop we are closest to (for the rail)
+  room: -1,
+  pos: 0,              // smoothed timeline position, in screens
+  userPan: 0,          // sideways drag on phones, in image fractions
 }
-if (localStorage_get('lang')) state.lang = localStorage_get('lang')
 
 function localStorage_get(k) { try { return localStorage.getItem('khyar-' + k) } catch { return null } }
 function localStorage_set(k, v) { try { localStorage.setItem('khyar-' + k, v) } catch { /* private mode */ } }
@@ -129,7 +156,9 @@ function localStorage_set(k, v) { try { localStorage.setItem('khyar-' + k, v) } 
 const t = k => T[state.lang][k] ?? k
 const small = () => window.innerWidth < 900
 const srcFor = name => `img/${name}${small() && !name.startsWith('r-') ? '-m' : ''}.webp`
-const viewOf = scene => (scene === 'main' || scene === 'upper') ? 'residence' : scene
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, k) => a + (b - a) * k
+const smooth = k => k * k * (3 - 2 * k)
 
 function areaText(m2) {
   return state.unit === 'm2'
@@ -138,29 +167,157 @@ function areaText(m2) {
 }
 const roomText = s => s[state.lang]
 
+/* ---------- Pictures ---------- */
+
+const stills = {}
+function loadStill(name) {
+  if (!stills[name]) { const i = new Image(); i.decoding = 'async'; i.src = srcFor(name); stills[name] = i }
+  return stills[name]
+}
+function setLayer(i, scene, opacity, transform) {
+  // `scene` is a key of SCENES; null keeps whatever picture the layer has
+  const el = layers[i]
+  if (scene && el.dataset.name !== scene) { el.dataset.name = scene; el.src = srcFor(SCENES[scene].img) }
+  el.style.opacity = opacity
+  el.style.transform = transform || ''
+}
+
+// Fly-through films: frame sequences, loaded when they are about to be needed
+const films = { plan: [], arrival: [] }
+function loadFilm(name) {
+  const arr = films[name]
+  if (arr.length) return
+  const dir = `film/${name}${small() ? '-m' : ''}`
+  for (let i = 0; i < FILM_FRAMES; i++) {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = `${dir}/f${String(i).padStart(2, '0')}.webp`
+    arr.push(img)
+  }
+}
+let filmDrawn = ''
+function drawFilm(name, k) {
+  const arr = films[name]
+  let i = Math.round(k * (FILM_FRAMES - 1))
+  // nearest frame that has arrived (looking backwards, then forwards)
+  let j = i
+  while (j > 0 && !(arr[j] && arr[j].complete && arr[j].naturalWidth)) j--
+  if (!(arr[j] && arr[j].complete && arr[j].naturalWidth)) return false
+  const key = name + j
+  if (key !== filmDrawn) { fctx.drawImage(arr[j], 0, 0, filmEl.width, filmEl.height); filmDrawn = key }
+  return true
+}
+
 /* ---------- Layout: cover the stage, keep hotspots in image space ---------- */
 
-let geo = { w: 0, h: 0, x: 0, y: 0 }
-function layout() {
+let geo = { w: 0, h: 0, x: 0, y: 0 }, curX = null
+function layout(pan, snap) {
   const W = stage.clientWidth, H = stage.clientHeight
   let w = W, h = W / IMG_RATIO
   if (h < H) { h = H; w = H * IMG_RATIO }
-  const maxShift = w - W
-  let x = -clamp(state.panX * w - W / 2, 0, maxShift)
+  let x = -clamp(pan * w - W / 2, 0, w - W)
   // On wide screens the room drawer covers the left edge, so the chosen room
   // is centred in the space that is left (the picture may slide under the drawer).
-  const drawerW = (state.room >= 0 && !small()) ? DRAWER_W : 0
-  if (drawerW) {
+  if (state.room >= 0 && state.scene && !small()) {
     const sx = SCENES[state.scene].spots[state.room].x
-    x = clamp((W + drawerW) / 2 - sx * w, W - w, drawerW)
+    x = clamp((W + DRAWER_W) / 2 - sx * w, W - w, DRAWER_W)
   }
+  curX = (curX === null || snap) ? x : lerp(curX, x, 0.12)
+  if (Math.abs(curX - x) < 0.3) curX = x
   const y = -(h - H) * 0.5
-  geo = { w, h, x, y }
-  canvas.style.width = w + 'px'
-  canvas.style.height = h + 'px'
-  canvas.style.transform = `translate3d(${x}px, ${y}px, 0)`
+  if (geo.w !== w || geo.h !== h) { canvas.style.width = w + 'px'; canvas.style.height = h + 'px' }
+  canvas.style.transform = `translate3d(${curX.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+  geo = { w, h, x: curX, y }
 }
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+
+/* ---------- The frame loop: scroll position -> what is on screen ---------- */
+
+let snapNext = true
+function targetPos() { return clamp(window.scrollY / window.innerHeight, 0, TOTAL) }
+
+function frame() {
+  requestAnimationFrame(frame)
+  const target = targetPos()
+  // ease towards the scroll position so wheel steps turn into a glide
+  state.pos = snapNext ? target : lerp(state.pos, target, 0.11)
+  if (Math.abs(state.pos - target) < 0.0005) state.pos = target
+  const pos = state.pos
+
+  const seg = TL.find(s => pos < s.end) || TL[TL.length - 1]
+  const k = clamp((pos - seg.start) / seg.len)
+  let scene = '', near, pan, spotsAlpha = 0, filmAlpha = 0
+
+  if (seg.k === 'hold') {
+    scene = seg.scene; near = seg.scene
+    setLayer(0, seg.scene, 1); setLayer(1, null, 0)
+    pan = SCENES[seg.scene].focus
+    const first = seg === TL[0], last = seg === TL[TL.length - 1]
+    spotsAlpha = Math.min(1, first ? 1 : k / 0.12, last ? 1 : (1 - k) / 0.12)
+  } else if (seg.k === 'film') {
+    near = k < 0.5 ? seg.from : seg.to
+    loadFilm(seg.film)
+    const e = smooth(k)
+    const ok = drawFilm(seg.film, e)
+    if (ok) {
+      // the film sits on top; it fades to the sharp still at both ends
+      setLayer(0, k < 0.5 ? seg.from : seg.to, 1); setLayer(1, null, 0)
+      filmAlpha = Math.min(1, k / 0.04, (1 - k) / 0.08)
+    } else {
+      setLayer(0, seg.from, 1); setLayer(1, seg.to, e)
+    }
+    pan = lerp(SCENES[seg.from].focus, 0.5, Math.min(1, k * 4))
+    if (k > 0.75) pan = lerp(0.5, SCENES[seg.to].focus, (k - 0.75) * 4)
+  } else {
+    near = k < 0.5 ? seg.from : seg.to
+    const e = smooth(k)
+    let a = '', b = ''
+    if (seg.fx === 'lift') { a = `translateY(${(e * 7).toFixed(2)}%) scale(${(1 + e * 0.05).toFixed(3)})`; b = `translateY(${((e - 1) * 7).toFixed(2)}%) scale(${(1.05 - e * 0.05).toFixed(3)})` }
+    if (seg.fx === 'rise') { a = `translateY(${(e * 9).toFixed(2)}%) scale(${(1 + e * 0.12).toFixed(3)})`; b = `translateY(${((e - 1) * 5).toFixed(2)}%) scale(${(1.1 - e * 0.1).toFixed(3)})` }
+    if (seg.fx === 'pull') { a = `scale(${(1 - e * 0.06).toFixed(3)})`; b = `scale(${(1.14 - e * 0.14).toFixed(3)})` }
+    if (seg.fx === 'lift') {
+      // same footprint, one floor apart: a true cross-fade reads as floors stacking
+      setLayer(0, seg.from, 1, a); setLayer(1, seg.to, e, b)
+    } else {
+      // different viewpoints: dip through the dark instead of a double exposure
+      setLayer(0, seg.from, 1 - smooth(clamp(k / 0.5)), a)
+      setLayer(1, seg.to, smooth(clamp((k - 0.5) / 0.5)), b)
+    }
+    pan = lerp(SCENES[seg.from].focus, SCENES[seg.to].focus, e)
+  }
+
+  // preload what comes next
+  if (pos > TL[6].start) loadFilm('arrival')
+
+  filmEl.style.opacity = filmAlpha
+  spotsEl.style.opacity = spotsAlpha
+  spotsEl.style.pointerEvents = spotsAlpha > 0.6 ? 'auto' : 'none'
+
+  if (scene !== state.scene) setScene(scene)
+  if (near !== state.near) { state.near = near; renderRail() }
+
+  // overview text fades as soon as the journey starts (only on the first pass)
+  const introA = pos < TL[0].end ? 1 - clamp((pos - 0.12) / 0.4) : 0
+  stage.style.setProperty('--intro', introA.toFixed(3))
+  stage.classList.toggle('intro-off', introA < 0.02)
+  stage.style.setProperty('--progress', (pos / TOTAL).toFixed(4))
+
+  const room = state.room >= 0 && state.scene ? SCENES[state.scene].spots[state.room] : null
+  layout(room ? room.x : clamp(pan + (scene ? state.userPan : 0)), snapNext)
+  snapNext = false
+}
+
+function setScene(scene) {
+  state.scene = scene
+  state.room = -1
+  state.userPan = 0
+  hideHover()
+  stopGlimmer()
+  stage.classList.toggle('is-moving', !scene)
+  if (scene) { renderSpots(); renderPanel(); startGlimmer(SCENES[scene].img) }
+  else { stage.dataset.room = 'off' }
+}
+
+function goTo(at) { window.scrollTo({ top: at * window.innerHeight, behavior: 'smooth' }) }
 
 /* ---------- Rendering ---------- */
 
@@ -176,7 +333,14 @@ function applyText() {
     if (kind === 'land') val = state.lang === 'mn' ? '0.48 га' : (state.unit === 'm2' ? '0.48 ha' : '1.2 acres')
     return `<div><dt>${val}</dt><dd>${t(k)}</dd></div>`
   }).join('')
-  renderPanel()
+  renderRail()
+  if (state.scene) { renderSpots(); renderPanel() }
+}
+
+function renderRail() {
+  $('rail').innerHTML = STOPS.map((s, i) =>
+    `<button type="button" data-i="${i}" class="${s.scene === state.near ? 'is-on' : ''}"><span>${t(s.label)}</span><i></i></button>`).join('')
+  $('rail').querySelectorAll('button').forEach(b => b.addEventListener('click', () => goTo(STOPS[+b.dataset.i].at)))
 }
 
 function renderSpots() {
@@ -201,15 +365,11 @@ function renderSpots() {
 
 function renderPanel() {
   const sc = SCENES[state.scene]
-  stage.dataset.view = viewOf(state.scene)
+  stage.dataset.view = state.scene === 'overview' ? 'overview' : 'scene'
   stage.dataset.scene = state.scene
   stage.dataset.room = state.room >= 0 ? 'on' : 'off'
-
-  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('is-on', b.dataset.view === viewOf(state.scene)))
-  const floor = state.scene === 'rooftop' ? 'roof' : state.scene
-  document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('is-on', b.dataset.floor === floor))
-
   if (state.scene === 'overview') return
+
   $('panelKicker').textContent = t('scene_' + state.scene)
   $('cards').innerHTML = sc.spots.map((s, i) => {
     const v = spotVisual(s)
@@ -240,112 +400,24 @@ function renderPanel() {
       `<div><dt>${t('specLevel')}</dt><dd>${t('lv_' + state.scene)}</dd></div>` +
       roomText(s)[1].split(' · ').map(f => `<div class="wide"><dd>${f}</dd></div>`).join('')
     $('dWalk').textContent = walkLabel
-    $('dThumbs').innerHTML = vs.map((v, k) => `<button type="button" data-k="${k}" aria-label="${k + 1}"></button>`).join('')
-    $('dThumbs').querySelectorAll('button').forEach((b, k) => {
-      setBg(b, vs[k], false)
-      b.addEventListener('click', () => openLightbox(state.room, k))
+    $('dThumbs').innerHTML = vs.map((v, n) => `<button type="button" aria-label="${n + 1}"></button>`).join('')
+    $('dThumbs').querySelectorAll('button').forEach((b, n) => {
+      setBg(b, vs[n], false)
+      b.addEventListener('click', () => openLightbox(state.room, n))
     })
   }
   spotsEl.querySelectorAll('.spot').forEach((el, i) => el.classList.toggle('is-on', i === state.room))
 }
 
-/* ---------- Scene changes ---------- */
-
-function preload(name) { const i = new Image(); i.src = srcFor(name); return i }
-
-function showImage(name, instant) {
-  return new Promise(resolve => {
-    const next = layers[1 - state.layer], cur = layers[state.layer]
-    const done = () => {
-      next.classList.add('is-on'); cur.classList.remove('is-on')
-      state.layer = 1 - state.layer
-      resolve()
-    }
-    next.onload = done
-    next.onerror = done
-    next.src = srcFor(name)
-    if (next.complete && next.naturalWidth) { next.onload = null; done() }
-    if (instant) next.style.transition = 'none'
-    requestAnimationFrame(() => { next.style.transition = '' })
-  })
-}
-
-function playFlight(src) {
-  return new Promise(resolve => {
-    let finished = false
-    const end = () => { if (finished) return; finished = true; clearTimeout(timer); resolve() }
-    const timer = setTimeout(end, 9000) // never get stuck on a slow connection
-    fly.onended = end
-    fly.onerror = end
-    fly.src = src
-    fly.currentTime = 0
-    fly.classList.add('is-on')
-    const p = fly.play()
-    if (p && p.catch) p.catch(end)
-  })
-}
-
-async function goScene(name) {
-  if (state.busy || name === state.scene) return
-  state.busy = true
-  hideHover()
-  const from = state.scene
-  stage.classList.add('is-moving')
-  state.room = -1
-
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const clip = calm ? null
-    : from === 'overview' ? FLIGHTS[name]
-    : name === 'overview' ? FLIGHTS_BACK[from]
-    : null
-  const target = SCENES[name]
-  preload(target.img)
-  stopGlimmer()
-
-  if (clip) {
-    // Centre the picture the way the clip is framed, play it, then swap to the still.
-    canvas.classList.add('is-panning'); state.panX = 0.5; layout()
-    spotsEl.innerHTML = ''
-    stage.dataset.view = viewOf(name)
-    restartDrift(true)
-    await playFlight(clip)
-    state.scene = name
-    await showImage(target.img, true)
-    restartDrift(false)
-    fly.classList.remove('is-on')
-    canvas.classList.add('is-panning')
-  } else {
-    // Between floors the picture slides the way a lift would move
-    const order = ['main', 'upper', 'rooftop']
-    const d = order.indexOf(name) - order.indexOf(from)
-    drift.dataset.lift = (order.includes(name) && order.includes(from)) ? (d > 0 ? 'up' : 'down') : ''
-    state.scene = name
-    spotsEl.innerHTML = ''
-    canvas.classList.add('is-panning'); state.panX = target.focus; layout()
-    await showImage(target.img)
-  }
-
-  state.panX = target.focus; layout()
-  renderSpots()
-  renderPanel()
-  startGlimmer(target.img)
-  stage.classList.remove('is-moving')
-  state.busy = false
-  history.replaceState(null, '', name === 'overview' ? location.pathname : '#' + name)
-}
-
 function selectRoom(i) {
-  if (state.busy) return
+  if (!state.scene) return
   state.room = i
   hideHover()
-  if (i >= 0) { state.panX = SCENES[state.scene].spots[i].x; canvas.classList.add('is-panning'); layout() }
-  stage.style.setProperty('--room-x', i >= 0 ? SCENES[state.scene].spots[i].x : 0.5)
   renderPanel()
 }
 
-/* ---------- Hover card (mouse only) ---------- */
+/* ---------- Room pictures ---------- */
 
-const hover = $('hovercard')
 function spotVisual(s) {
   // Small CSS background for a room: its own render, or a zoom into the scene.
   if (s.photo) return { image: `img/${s.photo}-t.webp`, size: 'cover', pos: 'center' }
@@ -367,6 +439,10 @@ function setBg(el, v, large) {
     el.style.backgroundSize = v.size; el.style.backgroundPosition = v.pos
   }
 }
+
+/* ---------- Hover card (mouse only) ---------- */
+
+const hover = $('hovercard')
 function showHover(i) {
   const s = SCENES[state.scene].spots[i]
   const v = spotVisual(s)
@@ -387,19 +463,22 @@ function hideHover() { hover.classList.remove('is-on') }
 
 const lb = $('lightbox')
 let lbIndex = 0
-function openLightbox(i, k = 0) {
+const lockScroll = on => { document.documentElement.style.overflow = on ? 'hidden' : '' }
+function openLightbox(i, n = 0) {
   lbIndex = i
   const s = SCENES[state.scene].spots[i]
   const img = $('lbImg')
   img.classList.remove('is-in')
-  setBg(img, visuals(s)[k] || visuals(s)[0], true)
+  setBg(img, visuals(s)[n] || visuals(s)[0], true)
   $('lbName').textContent = roomText(s)[0]
   $('lbMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
   lb.hidden = false
+  lockScroll(true)
   requestAnimationFrame(() => requestAnimationFrame(() => { lb.classList.add('is-on'); img.classList.add('is-in') }))
 }
 function closeLightbox() {
   lb.classList.remove('is-on')
+  lockScroll(false)
   setTimeout(() => { lb.hidden = true }, 350)
 }
 function stepLightbox(d) {
@@ -412,22 +491,16 @@ function stepLightbox(d) {
 
 const modal = $('modal')
 function openModal() {
-  const s = state.room >= 0 ? SCENES[state.scene].spots[state.room] : null
+  const s = state.room >= 0 && state.scene ? SCENES[state.scene].spots[state.room] : null
   $('modalSub').textContent = s ? `${t('modalSubRoom')} ${roomText(s)[0]}` : t('modalSubNone')
   $('form').hidden = false; $('modalDone').hidden = true
   modal.hidden = false
+  lockScroll(true)
   requestAnimationFrame(() => modal.classList.add('is-on'))
 }
-function closeModal() { modal.classList.remove('is-on'); setTimeout(() => { modal.hidden = true }, 300) }
+function closeModal() { modal.classList.remove('is-on'); lockScroll(false); setTimeout(() => { modal.hidden = true }, 300) }
 
-/* ---------- Life: slow drift and shimmering lights ---------- */
-
-function restartDrift(hold) {
-  // hold = keep the picture perfectly still (while a clip plays over it)
-  drift.style.animation = 'none'
-  void drift.offsetWidth
-  drift.style.animation = hold ? 'none' : ''
-}
+/* ---------- Life: shimmering lights ---------- */
 
 // The shimmer finds the warm lights and the pool water in each picture and
 // makes them twinkle, so a still render feels alive.
@@ -501,16 +574,9 @@ function startGlimmer(name) {
 
 /* ---------- Wiring ---------- */
 
-$('brand').addEventListener('click', () => goScene('overview'))
-$('enterBtn').addEventListener('click', () => goScene('main'))
-document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
-  const v = b.dataset.view
-  goScene(v === 'residence' ? (state.scene === 'upper' ? 'upper' : 'main') : v)
-}))
-document.querySelectorAll('#floors button').forEach(b => b.addEventListener('click', () => {
-  goScene(b.dataset.floor === 'roof' ? 'rooftop' : b.dataset.floor)
-}))
-$('backBtn').addEventListener('click', () => { state.room = -1; canvas.classList.add('is-panning'); state.panX = SCENES[state.scene].focus; layout(); renderPanel() })
+$('brand').addEventListener('click', () => goTo(0))
+$('enterBtn').addEventListener('click', () => goTo(STOPS[1].at))
+$('backBtn').addEventListener('click', () => { state.room = -1; renderPanel() })
 $('walkBtn').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
 $('bookBtn').addEventListener('click', openModal)
 $('dBook').addEventListener('click', openModal)
@@ -543,45 +609,37 @@ document.addEventListener('keydown', e => {
 })
 
 // Drag sideways to look around when the picture is wider than the screen (phones).
+// Vertical swipes are left alone: they scroll the journey.
 let drag = null
 canvas.addEventListener('pointerdown', e => {
-  if (e.target.closest('.spot') || geo.w <= stage.clientWidth + 1) return
-  drag = { x: e.clientX, pan: state.panX }
-  canvas.classList.remove('is-panning')
+  if (e.target.closest('.spot') || !state.scene || geo.w <= stage.clientWidth + 1) return
+  drag = { x: e.clientX, pan: state.userPan }
 })
 window.addEventListener('pointermove', e => {
   if (!drag) return
-  const W = stage.clientWidth
-  const centre = clamp(drag.pan * geo.w - (e.clientX - drag.x), W / 2, geo.w - W / 2)
-  state.panX = centre / geo.w
-  layout()
+  state.userPan = clamp(drag.pan - (e.clientX - drag.x) / geo.w, -0.5, 0.5)
 })
 window.addEventListener('pointerup', () => { drag = null })
 window.addEventListener('pointercancel', () => { drag = null })
 
-window.addEventListener('resize', () => { canvas.classList.remove('is-panning'); layout() })
+window.addEventListener('resize', () => { snapNext = true })
 // Focusing an off-screen hotspot must not scroll the stage sideways.
 stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0 })
 
 /* ---------- Start ---------- */
 
 function start() {
-  const wanted = location.hash.slice(1)
-  if (SCENES[wanted]) state.scene = wanted
-  state.panX = SCENES[state.scene].focus
-  layout()
-  layers[0].src = srcFor(SCENES[state.scene].img)
+  $('spacer').style.height = `calc(${(TOTAL + 1) * 100}vh)`
+  // deep links: #main, #upper, #rooftop, #arrival
+  const stop = STOPS.find(s => s.scene === location.hash.slice(1))
+  if (stop) window.scrollTo(0, stop.at * window.innerHeight)
+  Object.values(SCENES).forEach(sc => loadStill(sc.img))
+  setLayer(0, 'overview', 1)
   applyText()
-  renderSpots()
-  renderPanel()
-  startGlimmer(SCENES[state.scene].img)
-  // Warm up the next likely pictures and the fly-through once the page is idle.
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200))
-  idle(() => {
-    ['plan-main', 'arrival', 'rooftop', 'plan-upper'].forEach(preload)
-    if (!small() || (navigator.connection && navigator.connection.effectiveType === '4g')) {
-      Object.values(FLIGHTS).forEach(src => { fetch(src).catch(() => {}) })
-    }
-  })
+  setScene('overview')
+  requestAnimationFrame(frame)
+  // the first film is needed as soon as the visitor scrolls
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 600))
+  idle(() => loadFilm('plan'))
 }
 start()
