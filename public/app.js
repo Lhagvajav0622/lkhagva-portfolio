@@ -28,6 +28,18 @@ const T = {
     fName: 'Нэр', fPhone: 'Утас', fNote: 'Нэмэлт мэдээлэл', fSend: 'Хүсэлт илгээх',
     fDone: 'Баярлалаа! Энэ бол демо тул хүсэлт хаашаа ч илгээгдээгүй.',
     fDemo: 'Демо сайт: энэ форм мэдээлэл хадгалахгүй, илгээхгүй.',
+    outKicker: 'Lhagva Studio · Энэ бол жишээ ажил',
+    outTitle: 'Таны төсөлд ч ийм сайт хийж өгнө',
+    outLead: 'Энэ вилла зохиомол, харин сайт нь бодит. Орон сууц, хотхон, оффис, амралтын газрын төслөө зураг, рендерээс нь эхлээд худалдан авагчдад ингэж үзүүлээрэй.',
+    out1: 'Танай вэб дээр', out1d: 'Одоо байгаа сайтад тань хэсэг болгож суулгана.',
+    out2: 'Тусдаа линк', out2d: 'Зөвхөн энэ төсөлд зориулсан, зар сурталчилгаанд тавих хуудас.',
+    out3: 'Шинэ вэбсайт', out3d: 'Байгууллагын вэбийг бүхлээр нь шинээр хийнэ.',
+    outBrand: 'Танай байгууллагын өнгө, лого, фонтод тааруулна.',
+    outCta: 'Холбогдох', outWork: 'Бусад ажлууд', railOut: 'Танд зориулж',
+    pitchTitle: 'Төслөө ярилцъя', pitchSub: 'Нэр, утсаа үлдээгээрэй. Бид эргээд холбогдоно.',
+    pitchNote: 'Байгууллага, төслийн тухай товч', pitchSend: 'Илгээх', pitchSending: 'Илгээж байна…',
+    pitchDone: 'Баярлалаа! Хүсэлт очлоо, удахгүй холбогдоно.',
+    pitchFail: 'Илгээж чадсангүй. lhagvajavproo@gmail.com хаяг руу шууд бичээрэй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
     scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм', lookHint: 'Чирж эргэн тойрноо хараарай', panoHint: '360° · Чирж эргүүлээрэй',
     specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', 
@@ -49,6 +61,18 @@ const T = {
     fName: 'Name', fPhone: 'Phone', fNote: 'Anything we should know', fSend: 'Send request',
     fDone: 'Thank you! This is a demo, so the request was not sent anywhere.',
     fDemo: 'Demo site: this form does not store or send anything.',
+    outKicker: 'Lhagva Studio · This is a sample',
+    outTitle: 'We can build this for your project',
+    outLead: 'The villa is fictional, the website is real. Show your apartments, compound, office or resort to buyers like this, starting from your drawings and renders.',
+    out1: 'On your website', out1d: 'Added as a section of the site you already have.',
+    out2: 'A dedicated link', out2d: 'A page for this one project, ready for ads and sharing.',
+    out3: 'A new website', out3d: 'Your whole company site, built from scratch.',
+    outBrand: 'Matched to your brand colours, logo and type.',
+    outCta: 'Get in touch', outWork: 'More work', railOut: 'For you',
+    pitchTitle: 'Tell us about your project', pitchSub: 'Leave your name and phone. We will get back to you.',
+    pitchNote: 'Your company and project, briefly', pitchSend: 'Send', pitchSending: 'Sending…',
+    pitchDone: 'Thank you! Your request has arrived, we will be in touch soon.',
+    pitchFail: 'Could not send. Please write to lhagvajavproo@gmail.com directly.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
     scrollHint: 'Scroll down', railOverview: 'Overview', lookHint: 'Drag to look around', panoHint: '360° · Drag to turn',
     specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', 
@@ -111,13 +135,15 @@ const TL = [
 ]
 let acc = 0
 TL.forEach(s => { s.start = acc; acc += s.len; s.end = acc })
-const TOTAL = acc
+const OUTRO = 1.0            // after the last stop: the studio's own pitch
+const TOTAL = acc + OUTRO
 const holdOf = scene => TL.find(s => s.k === 'hold' && s.scene === scene)
 // Where each stop sits on the timeline (used by the rail and the buttons)
 const STOPS = [
   { scene: 'overview', label: 'railOverview', at: 0 },
   { scene: 'main', label: 'tabResidence', at: holdOf('main').start + 0.5 },
   { scene: 'rooftop', label: 'lv_rooftop', at: holdOf('rooftop').start + 0.6 },
+  { scene: 'outro', label: 'railOut', at: TOTAL },
 ]
 
 /* ---------- State ---------- */
@@ -292,13 +318,19 @@ function frame() {
   }
 
   if (scene !== state.scene) setScene(scene)
-  if (near !== state.near) { state.near = near; renderRail() }
 
   // overview text fades as soon as the journey starts (only on the first pass)
   const introA = pos < TL[0].end ? 1 - clamp((pos - 0.08) / 0.32) : 0
   if (seg === TL[0]) spotsAlpha *= 1 - introA
   stage.style.setProperty('--intro', introA.toFixed(3))
   stage.classList.toggle('intro-off', introA < 0.02)
+  // past the last stop the house dims and the pitch comes up
+  const outA = clamp((pos - (TOTAL - OUTRO) - 0.12) / 0.5)
+  spotsAlpha *= 1 - outA
+  if (outA > 0.5) near = 'outro'
+  if (near !== state.near) { state.near = near; renderRail() }
+  stage.style.setProperty('--outro', outA.toFixed(3))
+  stage.classList.toggle('outro-on', outA > 0.5)
   stage.style.setProperty('--progress', (pos / TOTAL).toFixed(4))
   filmEl.style.opacity = filmAlpha
   spotsEl.style.opacity = spotsAlpha
@@ -640,9 +672,16 @@ function stepLightbox(d) {
 /* ---------- Contact ---------- */
 
 const modal = $('modal')
-function openModal() {
+let pitch = false
+function openModal(asPitch = false) {
+  pitch = asPitch === true || stage.classList.contains('outro-on')
+  $('modalTitle').textContent = t(pitch ? 'pitchTitle' : 'modalTitle')
+  $('form').querySelector('[data-t="fNote"]').textContent = t(pitch ? 'pitchNote' : 'fNote')
+  $('form').querySelector('button').textContent = t(pitch ? 'pitchSend' : 'fSend')
+  $('modalDone').textContent = t(pitch ? 'pitchDone' : 'fDone')
+  document.querySelector('.modal-demo').hidden = pitch
   const s = state.room >= 0 && state.scene ? SCENES[state.scene].spots[state.room] : null
-  $('modalSub').textContent = s ? `${t('modalSubRoom')} ${roomText(s)[0]}` : t('modalSubNone')
+  $('modalSub').textContent = pitch ? t('pitchSub') : s ? `${t('modalSubRoom')} ${roomText(s)[0]}` : t('modalSubNone')
   $('form').hidden = false; $('modalDone').hidden = true
   modal.hidden = false
   lockScroll(true)
@@ -740,7 +779,28 @@ $('lbPrev').addEventListener('click', () => stepLightbox(-1))
 $('lbNext').addEventListener('click', () => stepLightbox(1))
 $('modalX').addEventListener('click', closeModal)
 modal.addEventListener('click', e => { if (e.target === modal) closeModal() })
-$('form').addEventListener('submit', e => { e.preventDefault(); $('form').hidden = true; $('modalDone').hidden = false })
+$('form').addEventListener('submit', async e => {
+  e.preventDefault()
+  const f = $('form'), done = $('modalDone')
+  if (!pitch) { f.hidden = true; done.hidden = false; return }   // the villa's own form is a prop
+  // the studio's form is real: it goes to the studio inbox
+  const btn = f.querySelector('button'), d = new FormData(f)
+  if (d.get('_honey')) return
+  btn.disabled = true; btn.textContent = t('pitchSending')
+  let ok = false
+  try {
+    const r = await fetch('https://formsubmit.co/ajax/lhagvajavproo@gmail.com', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: 'Вилла демо: шинэ хүсэлт', _template: 'table', Нэр: d.get('name'), Утас: d.get('phone'), Тайлбар: d.get('note'), Хуудас: location.href }),
+    })
+    ok = r.ok && String((await r.json()).success) === 'true'
+  } catch (_) {}
+  btn.disabled = false; btn.textContent = t('pitchSend')
+  done.textContent = t(ok ? 'pitchDone' : 'pitchFail')
+  f.hidden = true; done.hidden = false
+  if (ok) f.reset()
+})
+$('outCta').addEventListener('click', () => openModal(true))
 
 $('langBtn').addEventListener('click', () => {
   state.lang = state.lang === 'mn' ? 'en' : 'mn'; localStorage_set('lang', state.lang); applyText()
