@@ -29,7 +29,7 @@ const T = {
     fDone: 'Баярлалаа! Энэ бол демо тул хүсэлт хаашаа ч илгээгдээгүй.',
     fDemo: 'Демо сайт: энэ форм мэдээлэл хадгалахгүй, илгээхгүй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
-    scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм', lookHint: 'Чирж эргэн тойрноо хараарай',
+    scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм', lookHint: 'Чирж эргэн тойрноо хараарай', panoHint: '360° · Чирж эргүүлээрэй',
     specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', 
   },
   en: {
@@ -50,7 +50,7 @@ const T = {
     fDone: 'Thank you! This is a demo, so the request was not sent anywhere.',
     fDemo: 'Demo site: this form does not store or send anything.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
-    scrollHint: 'Scroll down', railOverview: 'Overview', lookHint: 'Drag to look around',
+    scrollHint: 'Scroll down', railOverview: 'Overview', lookHint: 'Drag to look around', panoHint: '360° · Drag to turn',
     specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', 
   },
 }
@@ -62,7 +62,7 @@ const SCENES = {
   main: {
     img: 'plan-main', focus: 0.5,
     spots: [
-      { x: 0.682, y: 0.336, area: 96, photo: 'r-great', mn: ['Зочны том өрөө', 'Ил зуух · Усан сан руу нээгдэнэ · Хотын үзэмж'], en: ['Great room', 'Fireplace · Opens to the pool · City view'] },
+      { x: 0.682, y: 0.336, area: 96, photo: 'r-great', pano: 'p-great', mn: ['Зочны том өрөө', 'Ил зуух · Усан сан руу нээгдэнэ · Хотын үзэмж'], en: ['Great room', 'Fireplace · Opens to the pool · City view'] },
       { x: 0.480, y: 0.343, area: 74, photo: 'r-kitchen', mn: ['Гал тогоо, хоолны өрөө', 'Чулуун арал · 10 хүний ширээ'], en: ['Kitchen & dining', 'Stone island · Table for ten'] },
       { x: 0.279, y: 0.368, area: 38, photo: 'r-entrance', mn: ['Үүдний танхим', 'Эргэдэг хаалга · Хөвөгч шат'], en: ['Entrance hall', 'Pivot door · Floating stair'] },
       { x: 0.721, y: 0.577, area: 88, photo: 'r-spa', mn: ['Спа, дотор усан сан', '15 м усан сан · Саун · Жилийн турш'], en: ['Spa & indoor pool', '15 m lap pool · Sauna · Year-round'] },
@@ -438,7 +438,7 @@ function spotVisual(s) {
 function visuals(s) {
   const z = s.zoom || 3
   const where = { scene: SCENES[state.scene].img, size: `${z * 100}%`, pos: `${s.x * 100}% ${s.y * 100}%` }
-  return s.photo ? [{ photo: s.photo }, where] : [where]
+  return s.photo ? [{ photo: s.photo, pano: s.pano }, where] : [where]
 }
 function setBg(el, v, large) {
   if (v.photo) {
@@ -485,9 +485,97 @@ function sizeLook() {
   look.bw = 16 * k; look.bh = 9 * k
   $('lbImg').style.backgroundSize = `${look.bw.toFixed(0)}px ${look.bh.toFixed(0)}px`
 }
+// True 360°: an equirectangular strip drawn on a WebGL quad. Yaw is unbounded,
+// pitch stays inside what the strip covers (it has no straight-up / straight-down).
+const pano = {
+  on: false, gl: null, prog: null, tex: null, ready: '', yaw: 0, pitch: 0, vy: 0, vp: 0, auto: true, drag: null, fov: 1.2,
+  VCOV: Math.PI * (1152 / 2688),          // half of the vertical angle the strip covers
+}
+function panoInit() {
+  if (pano.gl) return true
+  const c = $('lbPano')
+  const gl = c.getContext('webgl', { antialias: false, alpha: false })
+  if (!gl) return false
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }'))
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision highp float;
+    varying vec2 v; uniform sampler2D t; uniform vec2 rot; uniform vec2 tanf; uniform float vcov;
+    void main(){
+      vec3 d = normalize(vec3(v.x * tanf.x, v.y * tanf.y, -1.));
+      float cp = cos(rot.y), sp = sin(rot.y), cy = cos(rot.x), sy = sin(rot.x);
+      d = vec3(d.x, d.y * cp - d.z * sp, d.y * sp + d.z * cp);
+      d = vec3(d.x * cy - d.z * sy, d.y, d.x * sy + d.z * cy);
+      float lon = atan(d.x, -d.z), lat = asin(clamp(d.y, -1., 1.));
+      vec2 uv = vec2(fract(lon / 6.2831853 + .5), clamp(.5 - lat / (2. * vcov), .001, .999));
+      gl_FragColor = texture2D(t, uv);
+    }`))
+  gl.linkProgram(prog); gl.useProgram(prog)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  pano.tex = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, pano.tex)
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  pano.gl = gl; pano.prog = prog
+  pano.u = { rot: gl.getUniformLocation(prog, 'rot'), tanf: gl.getUniformLocation(prog, 'tanf'), vcov: gl.getUniformLocation(prog, 'vcov') }
+  return true
+}
+function panoLoad(name) {
+  if (pano.ready === name) { $('lbPano').classList.add('is-in'); return }
+  const gl = pano.gl, im = new Image()
+  const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096
+  im.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, pano.tex)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im)
+    pano.ready = name; $('lbPano').classList.add('is-in')
+  }
+  im.src = `img/${name}${big ? '' : '-m'}.webp`
+}
+function panoDraw() {
+  const c = $('lbPano'), gl = pano.gl
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr)
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
+  gl.viewport(0, 0, W, H)
+  // vertical field of view; narrower when the screen is tall so the room does not bulge
+  const fv = W >= H ? 1.2 : 1.36
+  const ty = Math.tan(fv / 2), tx = ty * W / H
+  const lim = Math.max(0, pano.VCOV - fv / 2 - 0.02)
+  pano.pitch = clamp(pano.pitch, -lim, lim)
+  pano.fov = fv
+  gl.uniform2f(pano.u.rot, pano.yaw, pano.pitch); gl.uniform2f(pano.u.tanf, tx, ty); gl.uniform1f(pano.u.vcov, pano.VCOV)
+  if (pano.ready) gl.drawArrays(gl.TRIANGLES, 0, 3)
+}
+function panoFrame() {
+  if (pano.auto) pano.yaw += 0.0016
+  else if (!pano.drag) { pano.yaw += pano.vy; pano.pitch += pano.vp; pano.vy *= 0.94; pano.vp *= 0.9 }
+  panoDraw()
+}
+{
+  const c = $('lbPano')
+  c.addEventListener('pointerdown', e => {
+    pano.auto = false
+    pano.drag = { x: e.clientX, y: e.clientY }
+    pano.vy = pano.vp = 0
+    c.setPointerCapture(e.pointerId); lb.classList.add('is-looking')
+  })
+  c.addEventListener('pointermove', e => {
+    const d = pano.drag
+    if (!d) return
+    const k = pano.fov / c.clientHeight     // radians per pixel: the room follows the finger
+    pano.vy = -(e.clientX - d.x) * k; pano.vp = (e.clientY - d.y) * k
+    pano.yaw += pano.vy; pano.pitch += pano.vp
+    d.x = e.clientX; d.y = e.clientY
+  })
+  const end = () => { pano.drag = null; lb.classList.remove('is-looking') }
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end)
+}
 function lookFrame(now) {
   if (lb.hidden) { look.raf = 0; return }
   look.raf = requestAnimationFrame(lookFrame)
+  if (pano.on) { panoFrame(); return }
   if (!look.on) return
   if (look.auto) {
     look.x = 50 + Math.sin((now - look.t0) / 5200) * 22
@@ -504,8 +592,13 @@ function openLightbox(i, n = 0) {
   const v = visuals(s)[n] || visuals(s)[0]
   img.classList.remove('is-in')
   setBg(img, v, true)
-  look.on = !!v.photo            // interior renders can be looked around; scene close-ups stay put
-  lb.classList.toggle('can-look', look.on)
+  pano.on = !!v.pano && panoInit()
+  $('lbPano').hidden = !pano.on
+  $('lbPano').classList.remove('is-in')
+  if (pano.on) { pano.yaw = -0.5; pano.pitch = 0; pano.vy = pano.vp = 0; pano.auto = true; panoLoad(v.pano) }
+  look.on = !!v.photo && !pano.on  // interior renders can be looked around; scene close-ups stay put
+  lb.classList.toggle('can-look', look.on || pano.on)
+  lb.querySelector('.lb-hint').textContent = t(pano.on ? 'panoHint' : 'lookHint')
   if (look.on) { sizeLook(); look.x = 50; look.y = 50; look.vx = look.vy = 0; look.auto = true; look.t0 = performance.now() }
   $('lbName').textContent = roomText(s)[0]
   $('lbMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
