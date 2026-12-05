@@ -35,11 +35,11 @@ const T = {
     out2: 'Тусдаа линк', out2d: 'Зөвхөн энэ төсөлд зориулсан, зар сурталчилгаанд тавих хуудас.',
     out3: 'Шинэ вэбсайт', out3d: 'Байгууллагын вэбийг бүхлээр нь шинээр хийнэ.',
     outBrand: 'Танай байгууллагын өнгө, лого, фонтод тааруулна.',
-    outCta: 'Холбогдох', outWork: 'Бусад ажлууд', railOut: 'Танд зориулж',
-    pitchTitle: 'Төслөө ярилцъя', pitchSub: 'Нэр, утсаа үлдээгээрэй. Бид эргээд холбогдоно.',
+    outCall: 'Залгах', outCta: 'Хүсэлт үлдээх', outWork: 'Бусад ажлууд', railOut: 'Танд зориулж',
+    pitchTitle: 'Төслөө ярилцъя', pitchSub: 'Шууд залгаж, бичиж болно. Эсвэл нэр, утсаа үлдээгээрэй, бид эргээд холбогдоно.',
     pitchNote: 'Байгууллага, төслийн тухай товч', pitchSend: 'Илгээх', pitchSending: 'Илгээж байна…',
     pitchDone: 'Баярлалаа! Хүсэлт очлоо, удахгүй холбогдоно.',
-    pitchFail: 'Илгээж чадсангүй. lhagvajavproo@gmail.com хаяг руу шууд бичээрэй.',
+    pitchFail: 'Илгээж чадсангүй. 8921-2206 руу залгах эсвэл lhagvajavproo@gmail.com руу бичээрэй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
     scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм', lookHint: 'Чирж эргэн тойрноо хараарай', panoHint: '360° · Чирж эргүүлээрэй',
     specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', 
@@ -68,11 +68,11 @@ const T = {
     out2: 'A dedicated link', out2d: 'A page for this one project, ready for ads and sharing.',
     out3: 'A new website', out3d: 'Your whole company site, built from scratch.',
     outBrand: 'Matched to your brand colours, logo and type.',
-    outCta: 'Get in touch', outWork: 'More work', railOut: 'For you',
-    pitchTitle: 'Tell us about your project', pitchSub: 'Leave your name and phone. We will get back to you.',
+    outCall: 'Call', outCta: 'Leave a request', outWork: 'More work', railOut: 'For you',
+    pitchTitle: 'Tell us about your project', pitchSub: 'Call or write directly, or leave your name and phone and we will get back to you.',
     pitchNote: 'Your company and project, briefly', pitchSend: 'Send', pitchSending: 'Sending…',
     pitchDone: 'Thank you! Your request has arrived, we will be in touch soon.',
-    pitchFail: 'Could not send. Please write to lhagvajavproo@gmail.com directly.',
+    pitchFail: 'Could not send. Please call 8921-2206 or write to lhagvajavproo@gmail.com.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
     scrollHint: 'Scroll down', railOverview: 'Overview', lookHint: 'Drag to look around', panoHint: '360° · Drag to turn',
     specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', 
@@ -680,6 +680,7 @@ function openModal(asPitch = false) {
   $('form').querySelector('button').textContent = t(pitch ? 'pitchSend' : 'fSend')
   $('modalDone').textContent = t(pitch ? 'pitchDone' : 'fDone')
   document.querySelector('.modal-demo').hidden = pitch
+  $('modalDirect').hidden = !pitch
   const s = state.room >= 0 && state.scene ? SCENES[state.scene].spots[state.room] : null
   $('modalSub').textContent = pitch ? t('pitchSub') : s ? `${t('modalSubRoom')} ${roomText(s)[0]}` : t('modalSubNone')
   $('form').hidden = false; $('modalDone').hidden = true
