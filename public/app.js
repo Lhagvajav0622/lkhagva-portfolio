@@ -32,7 +32,7 @@ const T = {
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
     unit: 'м²',
     scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм',
-    specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', lv_arrival: 'Гадна талбай',
+    specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', 
   },
   en: {
     brand: 'KHYAR', brandSub: 'Zaisan · Ulaanbaatar', contact: 'Contact',
@@ -54,7 +54,7 @@ const T = {
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
     unit: 'sq ft',
     scrollHint: 'Scroll down', railOverview: 'Overview',
-    specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', lv_arrival: 'Arrival court',
+    specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', 
   },
 }
 
@@ -92,34 +92,24 @@ const SCENES = {
       { x: 0.735, y: 0.610, area: 26, zoom: 2.4, mn: ['Халуун ванн', 'Хуш модон ванн · Өвөл ч ажиллана'], en: ['Hot tub', 'Cedar tub · Works in winter too'] },
     ],
   },
-  arrival: {
-    img: 'arrival', focus: 0.5,
-    spots: [
-      { x: 0.503, y: 0.565, area: 38, photo: 'r-entrance', mn: ['Гол хаалга', 'Гэрэлтүүлэгтэй чулуун шат'], en: ['Entrance', 'Lit stone steps'] },
-      { x: 0.200, y: 0.610, area: 120, zoom: 2.6, mn: ['Халаалттай гараж', '4 машин · Цэнэглэгчтэй'], en: ['Heated garage', 'Four cars · EV charging'] },
-      { x: 0.400, y: 0.840, area: 310, zoom: 1.8, mn: ['Машины талбай', 'Чулуун хучилт · Халаалттай зам'], en: ['Motor court', 'Stone paving · Heated drive'] },
-    ],
-  },
 }
 
 const STATS = [['6', 'statBeds'], [1240, 'statArea', 'area'], ['0.48 га', 'statLand', 'land'], ['3', 'statLevels']]
 
 /* ---------- The scroll timeline ---------- */
 
-// One continuous film runs under the whole visit: arrival at the door, the rise
-// to the aerial view, the dive into the main floor, then the house rebuilding
-// as the camera lands on the rooftop terrace. Scrolling scrubs it.
+// One continuous film runs under the whole visit: the aerial view, the dive
+// into the main floor as the roof lifts away, then the house rebuilding while
+// the camera lands on the rooftop terrace. Scrolling scrubs it.
 // "hold" = a stop you can explore (the film rests on frame f),
-// "film" = travelling from frame f0 to f1, "mix" = a scrubbed dissolve between stills.
-const FILM_COUNT = 205
-const F_ARRIVAL = 0, F_AERIAL = 64, F_MAIN = 128, F_ROOF = 204
+// "film" = travelling from frame f0 to f1.
+const FILM_COUNT = 283
+const F_AERIAL = 0, F_MAIN = 129, F_ROOF = 282
 const TL = [
-  { k: 'hold', scene: 'arrival', f: F_ARRIVAL, len: 1.3 },
-  { k: 'film', from: 'arrival', to: 'overview', f0: F_ARRIVAL, f1: F_AERIAL, len: 2.4 },
-  { k: 'hold', scene: 'overview', f: F_AERIAL, len: 0.9 },
-  { k: 'film', from: 'overview', to: 'main', f0: F_AERIAL, f1: F_MAIN, len: 2.4 },
+  { k: 'hold', scene: 'overview', f: F_AERIAL, len: 1.3 },
+  { k: 'film', from: 'overview', to: 'main', f0: F_AERIAL, f1: F_MAIN, len: 2.8 },
   { k: 'hold', scene: 'main', f: F_MAIN, len: 1.2 },
-  { k: 'film', from: 'main', to: 'rooftop', f0: F_MAIN, f1: F_ROOF, len: 2.6 },
+  { k: 'film', from: 'main', to: 'rooftop', f0: F_MAIN, f1: F_ROOF, len: 3.0 },
   { k: 'hold', scene: 'rooftop', f: F_ROOF, len: 1.0 },
 ]
 let acc = 0
@@ -128,8 +118,7 @@ const TOTAL = acc
 const holdOf = scene => TL.find(s => s.k === 'hold' && s.scene === scene)
 // Where each stop sits on the timeline (used by the rail and the buttons)
 const STOPS = [
-  { scene: 'arrival', label: 'lv_arrival', at: 0 },
-  { scene: 'overview', label: 'railOverview', at: holdOf('overview').start + 0.4 },
+  { scene: 'overview', label: 'railOverview', at: 0 },
   { scene: 'main', label: 'tabResidence', at: holdOf('main').start + 0.5 },
   { scene: 'rooftop', label: 'lv_rooftop', at: holdOf('rooftop').start + 0.6 },
 ]
@@ -144,8 +133,8 @@ const filmEl = $('film'), fctx = filmEl.getContext('2d')
 const state = {
   lang: localStorage_get('lang') || 'mn',
   unit: localStorage_get('unit') || 'm2',
-  scene: 'arrival',    // the scene that is currently explorable ('' while travelling)
-  near: 'arrival',    // the stop we are closest to (for the rail)
+  scene: 'overview',   // the scene that is currently explorable ('' while travelling)
+  near: 'overview',    // the stop we are closest to (for the rail)
   room: -1,
   pos: 0,              // smoothed timeline position, in screens
   userPan: 0,          // sideways drag on phones, in image fractions
@@ -185,59 +174,49 @@ function setLayer(i, scene, opacity, transform) {
   el.style.transform = transform || ''
 }
 
-// The journey film: one frame sequence. Frames nearest to where the visitor is
-// are fetched first, a few at a time, so scrubbing works before everything arrives.
+// The journey film: one frame sequence at the clips' full resolution.
+// Loading goes coarse to fine (every 8th frame, then 4th, 2nd, every frame) and
+// nearest-first, so scrubbing works within moments and sharpens as more arrives.
 const filmFrames = new Array(FILM_COUNT)
-const filmDir = () => `film/${small() ? 'm' : 'd'}`
+const FILM_STEP = small() ? 2 : 1          // phones carry every second frame
+const filmDir = `film/${small() ? 'm' : 'd'}`
 let filmWant = 0, filmBusy = 0
 const frameReady = i => filmFrames[i] && filmFrames[i].complete && filmFrames[i].naturalWidth > 0
 function pumpFilm() {
-  while (filmBusy < 6) {
-    // closest frame to the wanted one that has not been requested yet
+  while (filmBusy < 8) {
     let pick = -1
-    for (let d = 0; d < FILM_COUNT; d++) {
-      const a = filmWant + d, b = filmWant - d
-      if (a < FILM_COUNT && !filmFrames[a]) { pick = a; break }
-      if (b >= 0 && !filmFrames[b]) { pick = b; break }
+    for (const stride of [8, 4, 2, 1]) {
+      if (stride < FILM_STEP) break
+      const base = Math.round(filmWant / stride) * stride
+      for (let d = 0; d < FILM_COUNT && pick < 0; d += stride) {
+        const a = base + d, b = base - d
+        if (a < FILM_COUNT && !filmFrames[a]) pick = a
+        else if (b >= 0 && b < FILM_COUNT && !filmFrames[b]) pick = b
+      }
+      if (pick >= 0) break
     }
     if (pick < 0) return
     const img = new Image()
     img.decoding = 'async'
     filmBusy++
     img.onload = img.onerror = () => { filmBusy--; pumpFilm() }
-    img.src = `${filmDir()}/f${String(pick).padStart(3, '0')}.webp`
+    img.src = `${filmDir}/f${String(pick).padStart(3, '0')}.webp`
     filmFrames[pick] = img
   }
 }
-let filmDrawn = ''
-// Draws position `fpos` (may be fractional: neighbouring frames are blended,
-// which smooths the motion between the stored frames). Returns false if nothing is loaded yet.
+let filmDrawn = -1
+// Draws the stored frame nearest to `fpos`. Frames are never blended: mixing two
+// frames of a moving camera smears the picture. Returns false if nothing has loaded yet.
 function drawFilm(fpos) {
-  filmWant = Math.round(fpos)
+  filmWant = clamp(Math.round(fpos), 0, FILM_COUNT - 1)
   pumpFilm()
-  let i = Math.floor(fpos), frac = fpos - i
-  if (i >= FILM_COUNT - 1) { i = FILM_COUNT - 1; frac = 0 }
-  if (!frameReady(i)) {
-    // fall back to the nearest frame that has arrived
-    let best = -1
-    for (let d = 1; d < FILM_COUNT && best < 0; d++) {
-      if (frameReady(i - d)) best = i - d
-      else if (frameReady(i + d)) best = i + d
-    }
-    if (best < 0) return false
-    i = best; frac = 0
+  let i = -1
+  for (let d = 0; d < FILM_COUNT && i < 0; d++) {
+    if (frameReady(filmWant - d)) i = filmWant - d
+    else if (frameReady(filmWant + d)) i = filmWant + d
   }
-  const blend = frac > 0.02 && frameReady(i + 1)
-  const key = i + (blend ? ':' + frac.toFixed(2) : '')
-  if (key === filmDrawn) return true
-  filmDrawn = key
-  fctx.globalAlpha = 1
-  fctx.drawImage(filmFrames[i], 0, 0, filmEl.width, filmEl.height)
-  if (blend) {
-    fctx.globalAlpha = frac
-    fctx.drawImage(filmFrames[i + 1], 0, 0, filmEl.width, filmEl.height)
-    fctx.globalAlpha = 1
-  }
+  if (i < 0) return false
+  if (i !== filmDrawn) { fctx.drawImage(filmFrames[i], 0, 0, filmEl.width, filmEl.height); filmDrawn = i }
   return true
 }
 
@@ -311,13 +290,6 @@ function frame() {
     if (drawFilm(lerp(seg.f0, seg.f1, e))) filmAlpha = 1
     pan = lerp(SCENES[seg.from].focus, 0.5, Math.min(1, k * 5))
     if (k > 0.8) pan = lerp(0.5, SCENES[seg.to].focus, (k - 0.8) * 5)
-  } else {
-    // dissolve between two stills that have no film between them yet: dip through the dark
-    near = k < 0.5 ? seg.from : seg.to
-    const e = smooth(k)
-    setLayer(0, seg.from, 1 - smooth(clamp(k / 0.5)), `translateY(${(e * 8).toFixed(2)}%) scale(${(1 + e * 0.1).toFixed(3)})`)
-    setLayer(1, seg.to, smooth(clamp((k - 0.5) / 0.5)), `scale(${(1.1 - e * 0.1).toFixed(3)})`)
-    pan = lerp(SCENES[seg.from].focus, SCENES[seg.to].focus, e)
   }
 
   if (scene !== state.scene) setScene(scene)
@@ -615,7 +587,7 @@ function startGlimmer(name) {
 /* ---------- Wiring ---------- */
 
 $('brand').addEventListener('click', () => goTo(0))
-$('enterBtn').addEventListener('click', () => goTo(STOPS[2].at))
+$('enterBtn').addEventListener('click', () => goTo(STOPS[1].at))
 document.querySelectorAll('#floorSwitch button').forEach(b => b.addEventListener('click', () => { state.floor = b.dataset.floor }))
 $('backBtn').addEventListener('click', () => { state.room = -1; renderPanel() })
 $('walkBtn').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
@@ -671,13 +643,13 @@ stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop =
 
 function start() {
   $('spacer').style.height = `calc(${(TOTAL + 1) * 100}vh)`
-  // deep links: #main, #upper, #rooftop, #arrival
+  // deep links: #main, #rooftop
   const stop = STOPS.find(s => s.scene === location.hash.slice(1))
   if (stop) window.scrollTo(0, stop.at * window.innerHeight)
   Object.values(SCENES).forEach(sc => loadStill(sc.img))
-  setLayer(0, 'arrival', 1)
+  setLayer(0, 'overview', 1)
   applyText()
-  setScene('arrival')
+  setScene('overview')
   requestAnimationFrame(frame)
   // the film is needed as soon as the visitor scrolls
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 500))
