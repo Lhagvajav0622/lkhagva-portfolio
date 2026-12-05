@@ -6,7 +6,6 @@
    the canvas is scaled to cover the screen, so the dots stay glued to the rooms. */
 
 const IMG_RATIO = 2400 / 1357
-const M2_TO_FT2 = 10.7639
 const DRAWER_W = 400
 
 /* ---------- Content ---------- */
@@ -30,8 +29,7 @@ const T = {
     fDone: 'Баярлалаа! Энэ бол демо тул хүсэлт хаашаа ч илгээгдээгүй.',
     fDemo: 'Демо сайт: энэ форм мэдээлэл хадгалахгүй, илгээхгүй.',
     demoNote: 'Концепт демо · Зохиомол төсөл · Lhagva Studio',
-    unit: 'м²',
-    scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм',
+    scrollHint: 'Доош гүйлгээрэй', railOverview: 'Тойм', lookHint: 'Чирж эргэн тойрноо хараарай',
     specArea: 'Талбай', specLevel: 'Түвшин', lv_main: '1-р давхар', lv_upper: '2-р давхар', lv_rooftop: 'Дээвэр', 
   },
   en: {
@@ -52,8 +50,7 @@ const T = {
     fDone: 'Thank you! This is a demo, so the request was not sent anywhere.',
     fDemo: 'Demo site: this form does not store or send anything.',
     demoNote: 'Concept demo · Fictional property · Lhagva Studio',
-    unit: 'sq ft',
-    scrollHint: 'Scroll down', railOverview: 'Overview',
+    scrollHint: 'Scroll down', railOverview: 'Overview', lookHint: 'Drag to look around',
     specArea: 'Size', specLevel: 'Level', lv_main: 'Main floor', lv_upper: 'Upper floor', lv_rooftop: 'Rooftop', 
   },
 }
@@ -132,7 +129,6 @@ const filmEl = $('film'), fctx = filmEl.getContext('2d')
 
 const state = {
   lang: localStorage_get('lang') || 'mn',
-  unit: localStorage_get('unit') || 'm2',
   scene: 'overview',   // the scene that is currently explorable ('' while travelling)
   near: 'overview',    // the stop we are closest to (for the rail)
   room: -1,
@@ -152,11 +148,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const lerp = (a, b, k) => a + (b - a) * k
 const smooth = k => k * k * (3 - 2 * k)
 
-function areaText(m2) {
-  return state.unit === 'm2'
-    ? `${m2.toLocaleString('en-US')} м²`
-    : `${Math.round(m2 * M2_TO_FT2).toLocaleString('en-US')} sq ft`
-}
+const areaText = m2 => `${m2.toLocaleString('en-US')} м²`
 const roomText = s => s[state.lang]
 
 /* ---------- Pictures ---------- */
@@ -338,7 +330,6 @@ function applyText() {
   document.documentElement.lang = state.lang
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t) })
   $('langBtn').textContent = state.lang === 'mn' ? 'EN' : 'МН'
-  $('unitBtn').textContent = state.unit === 'm2' ? 'м² → sq ft' : 'sq ft → м²'
   $('backBtn').textContent = t('back')
   renderRail()
   if (state.scene) { renderSpots(); renderPanel() }
@@ -383,7 +374,7 @@ function renderPanel() {
     $('cards').innerHTML = STATS.map(([v, k, kind]) => {
       let val = v
       if (kind === 'area') val = areaText(v)
-      if (kind === 'land') val = state.lang === 'mn' ? '0.48 га' : (state.unit === 'm2' ? '0.48 ha' : '1.2 acres')
+      if (kind === 'land') val = state.lang === 'mn' ? '0.48 га' : '0.48 ha'
       return `<div class="fact"><b>${val}</b><em>${t(k)}</em></div>`
     }).join('')
     return
@@ -483,18 +474,65 @@ function hideHover() { hover.classList.remove('is-on') }
 const lb = $('lightbox')
 let lbIndex = 0
 const lockScroll = on => { document.documentElement.style.overflow = on ? 'hidden' : '' }
+
+// Inside a room the picture is larger than the screen and you drag to look
+// around it (it also sweeps slowly by itself until you take over).
+const look = { x: 50, y: 50, vx: 0, vy: 0, bw: 0, bh: 0, auto: true, drag: null, raf: 0, t0: 0, on: false }
+function sizeLook() {
+  const W = window.innerWidth, H = window.innerHeight
+  // big enough to leave room to look in both directions, never smaller than the screen
+  const k = Math.max(1.4 * W / 16, 1.3 * H / 9)
+  look.bw = 16 * k; look.bh = 9 * k
+  $('lbImg').style.backgroundSize = `${look.bw.toFixed(0)}px ${look.bh.toFixed(0)}px`
+}
+function lookFrame(now) {
+  if (lb.hidden) { look.raf = 0; return }
+  look.raf = requestAnimationFrame(lookFrame)
+  if (!look.on) return
+  if (look.auto) {
+    look.x = 50 + Math.sin((now - look.t0) / 5200) * 22
+  } else if (!look.drag) {
+    look.x = clamp(look.x + look.vx, 0, 100); look.y = clamp(look.y + look.vy, 0, 100)
+    look.vx *= 0.93; look.vy *= 0.93
+  }
+  $('lbImg').style.backgroundPosition = `${look.x.toFixed(2)}% ${look.y.toFixed(2)}%`
+}
 function openLightbox(i, n = 0) {
   lbIndex = i
   const s = SCENES[state.scene].spots[i]
   const img = $('lbImg')
+  const v = visuals(s)[n] || visuals(s)[0]
   img.classList.remove('is-in')
-  setBg(img, visuals(s)[n] || visuals(s)[0], true)
+  setBg(img, v, true)
+  look.on = !!v.photo            // interior renders can be looked around; scene close-ups stay put
+  lb.classList.toggle('can-look', look.on)
+  if (look.on) { sizeLook(); look.x = 50; look.y = 50; look.vx = look.vy = 0; look.auto = true; look.t0 = performance.now() }
   $('lbName').textContent = roomText(s)[0]
   $('lbMeta').textContent = `${areaText(s.area)} · ${roomText(s)[1]}`
   lb.hidden = false
   lockScroll(true)
+  if (!look.raf) look.raf = requestAnimationFrame(lookFrame)
   requestAnimationFrame(() => requestAnimationFrame(() => { lb.classList.add('is-on'); img.classList.add('is-in') }))
 }
+$('lbImg').addEventListener('pointerdown', e => {
+  if (!look.on) return
+  look.auto = false
+  look.drag = { x: e.clientX, y: e.clientY, px: look.x, py: look.y, lx: e.clientX, ly: e.clientY }
+  $('lbImg').setPointerCapture(e.pointerId)
+  lb.classList.add('is-looking')
+})
+$('lbImg').addEventListener('pointermove', e => {
+  const d = look.drag
+  if (!d) return
+  const rx = Math.max(1, look.bw - window.innerWidth), ry = Math.max(1, look.bh - window.innerHeight)
+  look.x = clamp(d.px - (e.clientX - d.x) / rx * 100, 0, 100)
+  look.y = clamp(d.py - (e.clientY - d.y) / ry * 100, 0, 100)
+  look.vx = -(e.clientX - d.lx) / rx * 100; look.vy = -(e.clientY - d.ly) / ry * 100
+  d.lx = e.clientX; d.ly = e.clientY
+})
+const endLook = () => { look.drag = null; lb.classList.remove('is-looking') }
+$('lbImg').addEventListener('pointerup', endLook)
+$('lbImg').addEventListener('pointercancel', endLook)
 function closeLightbox() {
   lb.classList.remove('is-on')
   lockScroll(false)
@@ -614,10 +652,6 @@ $('form').addEventListener('submit', e => { e.preventDefault(); $('form').hidden
 $('langBtn').addEventListener('click', () => {
   state.lang = state.lang === 'mn' ? 'en' : 'mn'; localStorage_set('lang', state.lang); applyText()
 })
-$('unitBtn').addEventListener('click', () => {
-  state.unit = state.unit === 'm2' ? 'ft2' : 'm2'; localStorage_set('unit', state.unit); applyText()
-})
-
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!modal.hidden) closeModal()
@@ -642,7 +676,7 @@ window.addEventListener('pointermove', e => {
 window.addEventListener('pointerup', () => { drag = null })
 window.addEventListener('pointercancel', () => { drag = null })
 
-window.addEventListener('resize', () => { snapNext = true })
+window.addEventListener('resize', () => { snapNext = true; if (!lb.hidden && look.on) sizeLook() })
 // Focusing an off-screen hotspot must not scroll the stage sideways.
 stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0 })
 
