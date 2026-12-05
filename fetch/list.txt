@@ -7,3 +7,8 @@ rooftop.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJC
 r-primary.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095555_54610528-2128-47b6-876a-7304c2f51a21.png
 r-bath.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095556_f4779d34-c09d-4deb-9806-6381e7cdf157.png
 r-spa.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095556_589671f7-c98f-424a-9b2b-1ddeb15ee4fa.png
+r-bed2.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095745_b1002295-bdd1-4513-b14c-603e16e87e2d.png
+r-great.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095744_aadeb880-8345-431b-a3d6-1c71b6333fb2.png
+r-kitchen.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095743_94f62d07-fa38-42ae-a370-b28fe22bb3aa.png
+r-cinema.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095744_3ba10ba5-4e9d-40e7-af17-18dd9cb3c7a7.png
+r-entrance.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095743_19a9b446-2dc9-43ac-a183-a6802a15a0a3.png
