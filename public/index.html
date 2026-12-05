@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Хяр · Зайсан — концепт демо</title>
+  <meta name="description" content="Зайсангийн энгэрт орших зохиомол вилланы интерактив танилцуулга. Lhagva Studio-ийн концепт демо." />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="img/hero-m.webp" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="stage" id="stage" data-view="overview">
+    <!-- Scene canvas: two image layers for cross-fades, one video for fly-throughs, hotspots on top -->
+    <div class="canvas" id="canvas">
+      <img class="layer is-on" id="layerA" alt="" draggable="false" />
+      <img class="layer" id="layerB" alt="" draggable="false" />
+      <video class="layer layer-video" id="fly" muted playsinline preload="none"></video>
+      <div class="spots" id="spots"></div>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+
+    <header class="top">
+      <button class="brand" id="brand" type="button">
+        <b data-t="brand"></b>
+        <span data-t="brandSub"></span>
+      </button>
+      <div class="top-actions">
+        <button class="pill ghost" id="unitBtn" type="button" aria-label="Units"></button>
+        <button class="pill ghost" id="langBtn" type="button" aria-label="Language"></button>
+        <button class="pill solid" id="contactBtn" type="button" data-t="contact"></button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Views">
+      <button type="button" data-view="residence" data-t="tabResidence"></button>
+      <button type="button" data-view="rooftop" data-t="tabRooftop"></button>
+      <button type="button" data-view="arrival" data-t="tabArrival"></button>
+    </nav>
+
+    <div class="floors" id="floors" aria-label="Floors">
+      <button type="button" data-floor="roof" data-t="floorRoof"></button>
+      <button type="button" data-floor="upper" data-t="floorUpper"></button>
+      <button type="button" data-floor="main" data-t="floorMain"></button>
+    </div>
+
+    <!-- Overview -->
+    <section class="intro" id="intro">
+      <p class="kicker" data-t="introKicker"></p>
+      <h1 data-t="introTitle"></h1>
+      <p class="lead" data-t="introLead"></p>
+      <div class="intro-row">
+        <button class="pill solid big" id="enterBtn" type="button" data-t="introCta"></button>
+        <span class="place"><i aria-hidden="true">◎</i><span data-t="introPlace"></span></span>
+      </div>
+      <dl class="stats" id="stats"></dl>
+    </section>
+
+    <!-- Room list / selected room -->
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="panel-list" id="panelList">
+        <p class="panel-kicker" id="panelKicker"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="panel-room" id="panelRoom">
+        <div class="room-main">
+          <button class="back" id="backBtn" type="button"></button>
+          <div class="room-head">
+            <span class="room-num" id="roomNum"></span>
+            <div>
+              <h2 id="roomName"></h2>
+              <p id="roomMeta"></p>
+            </div>
+          </div>
+        </div>
+        <div class="room-actions">
+          <button class="pill solid" id="walkBtn" type="button" data-t="walk"></button>
+          <button class="pill ghost" id="bookBtn" type="button" data-t="book"></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="hovercard" id="hovercard" aria-hidden="true">
+      <div class="hc-img" id="hcImg"></div>
+      <div class="hc-body"><b id="hcName"></b><span id="hcMeta"></span><em data-t="clickOpen"></em></div>
+    </div>
+
+    <p class="demo-note" data-t="demoNote"></p>
+  </main>
+
+  <!-- Walk inside -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lb-img" id="lbImg"></div>
+    <div class="lb-top">
+      <div class="lb-cap"><b id="lbName"></b><span id="lbMeta"></span></div>
+      <button class="pill ghost" id="lbClose" type="button" data-t="close"></button>
+    </div>
+    <div class="lb-nav">
+      <button class="round" id="lbPrev" type="button" aria-label="Previous">←</button>
+      <button class="round" id="lbNext" type="button" aria-label="Next">→</button>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-x" id="modalX" type="button" aria-label="Close">×</button>
+      <h2 id="modalTitle" data-t="modalTitle"></h2>
+      <p class="modal-sub" id="modalSub"></p>
+      <form id="form">
+        <label><span data-t="fName"></span><input name="name" required autocomplete="name" /></label>
+        <label><span data-t="fPhone"></span><input name="phone" required inputmode="tel" autocomplete="tel" /></label>
+        <label><span data-t="fNote"></span><textarea name="note" rows="3"></textarea></label>
+        <button class="pill solid big" type="submit" data-t="fSend"></button>
+      </form>
+      <p class="modal-done" id="modalDone" hidden data-t="fDone"></p>
+      <p class="modal-demo" data-t="fDemo"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
