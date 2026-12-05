@@ -106,32 +106,32 @@ const STATS = [['6', 'statBeds'], [1240, 'statArea', 'area'], ['0.48 га', 'sta
 
 /* ---------- The scroll timeline ---------- */
 
-// Lengths are in screen heights. "hold" = a scene you can explore,
-// "film" = a fly-through scrubbed by scroll, "mix" = a scrubbed cross-fade.
+// One continuous film runs under the whole visit: arrival at the door, the rise
+// to the aerial view, then the dive into the main floor. Scrolling scrubs it.
+// "hold" = a stop you can explore (the film rests on frame f),
+// "film" = travelling from frame f0 to f1, "mix" = a scrubbed dissolve between stills.
+const FILM_COUNT = 129
+const F_ARRIVAL = 0, F_AERIAL = 64, F_MAIN = 128
 const TL = [
-  { k: 'hold', scene: 'overview', len: 0.7 },
-  { k: 'film', film: 'plan', from: 'overview', to: 'main', len: 2.0 },
-  { k: 'hold', scene: 'main', len: 1.1 },
-  { k: 'mix', from: 'main', to: 'upper', fx: 'lift', len: 1.0 },
-  { k: 'hold', scene: 'upper', len: 1.1 },
-  { k: 'mix', from: 'upper', to: 'rooftop', fx: 'rise', len: 1.0 },
-  { k: 'hold', scene: 'rooftop', len: 1.1 },
-  { k: 'mix', from: 'rooftop', to: 'overview', fx: 'pull', len: 0.9 },
-  { k: 'film', film: 'arrival', from: 'overview', to: 'arrival', len: 2.0 },
-  { k: 'hold', scene: 'arrival', len: 1.0 },
+  { k: 'hold', scene: 'arrival', f: F_ARRIVAL, len: 1.3 },
+  { k: 'film', from: 'arrival', to: 'overview', f0: F_ARRIVAL, f1: F_AERIAL, len: 2.4 },
+  { k: 'hold', scene: 'overview', f: F_AERIAL, len: 0.9 },
+  { k: 'film', from: 'overview', to: 'main', f0: F_AERIAL, f1: F_MAIN, len: 2.4 },
+  { k: 'hold', scene: 'main', f: F_MAIN, len: 1.2 },
+  { k: 'mix', from: 'main', to: 'rooftop', len: 1.0 },
+  { k: 'hold', scene: 'rooftop', len: 1.0 },
 ]
 let acc = 0
 TL.forEach(s => { s.start = acc; acc += s.len; s.end = acc })
 const TOTAL = acc
+const holdOf = scene => TL.find(s => s.k === 'hold' && s.scene === scene)
 // Where each stop sits on the timeline (used by the rail and the buttons)
 const STOPS = [
-  { scene: 'overview', label: 'railOverview', at: 0 },
-  { scene: 'main', label: 'lv_main', at: TL[2].start + 0.45 },
-  { scene: 'upper', label: 'lv_upper', at: TL[4].start + 0.45 },
-  { scene: 'rooftop', label: 'lv_rooftop', at: TL[6].start + 0.45 },
-  { scene: 'arrival', label: 'lv_arrival', at: TL[9].start + 0.5 },
+  { scene: 'arrival', label: 'lv_arrival', at: 0 },
+  { scene: 'overview', label: 'railOverview', at: holdOf('overview').start + 0.4 },
+  { scene: 'main', label: 'tabResidence', at: holdOf('main').start + 0.5 },
+  { scene: 'rooftop', label: 'lv_rooftop', at: holdOf('rooftop').start + 0.6 },
 ]
-const FILM_FRAMES = 65
 
 /* ---------- State ---------- */
 
@@ -143,11 +143,13 @@ const filmEl = $('film'), fctx = filmEl.getContext('2d')
 const state = {
   lang: localStorage_get('lang') || 'mn',
   unit: localStorage_get('unit') || 'm2',
-  scene: 'overview',   // the scene that is currently explorable ('' while travelling)
-  near: 'overview',    // the stop we are closest to (for the rail)
+  scene: 'arrival',    // the scene that is currently explorable ('' while travelling)
+  near: 'arrival',    // the stop we are closest to (for the rail)
   room: -1,
   pos: 0,              // smoothed timeline position, in screens
   userPan: 0,          // sideways drag on phones, in image fractions
+  floor: 'main',       // which cutaway is shown at the residence stop
+  floorMix: 0,         // 0 = main floor, 1 = upper floor (eased)
 }
 
 function localStorage_get(k) { try { return localStorage.getItem('khyar-' + k) } catch { return null } }
@@ -182,29 +184,59 @@ function setLayer(i, scene, opacity, transform) {
   el.style.transform = transform || ''
 }
 
-// Fly-through films: frame sequences, loaded when they are about to be needed
-const films = { plan: [], arrival: [] }
-function loadFilm(name) {
-  const arr = films[name]
-  if (arr.length) return
-  const dir = `film/${name}${small() ? '-m' : ''}`
-  for (let i = 0; i < FILM_FRAMES; i++) {
+// The journey film: one frame sequence. Frames nearest to where the visitor is
+// are fetched first, a few at a time, so scrubbing works before everything arrives.
+const filmFrames = new Array(FILM_COUNT)
+const filmDir = () => `film/${small() ? 'm' : 'd'}`
+let filmWant = 0, filmBusy = 0
+const frameReady = i => filmFrames[i] && filmFrames[i].complete && filmFrames[i].naturalWidth > 0
+function pumpFilm() {
+  while (filmBusy < 6) {
+    // closest frame to the wanted one that has not been requested yet
+    let pick = -1
+    for (let d = 0; d < FILM_COUNT; d++) {
+      const a = filmWant + d, b = filmWant - d
+      if (a < FILM_COUNT && !filmFrames[a]) { pick = a; break }
+      if (b >= 0 && !filmFrames[b]) { pick = b; break }
+    }
+    if (pick < 0) return
     const img = new Image()
     img.decoding = 'async'
-    img.src = `${dir}/f${String(i).padStart(2, '0')}.webp`
-    arr.push(img)
+    filmBusy++
+    img.onload = img.onerror = () => { filmBusy--; pumpFilm() }
+    img.src = `${filmDir()}/f${String(pick).padStart(3, '0')}.webp`
+    filmFrames[pick] = img
   }
 }
 let filmDrawn = ''
-function drawFilm(name, k) {
-  const arr = films[name]
-  let i = Math.round(k * (FILM_FRAMES - 1))
-  // nearest frame that has arrived (looking backwards, then forwards)
-  let j = i
-  while (j > 0 && !(arr[j] && arr[j].complete && arr[j].naturalWidth)) j--
-  if (!(arr[j] && arr[j].complete && arr[j].naturalWidth)) return false
-  const key = name + j
-  if (key !== filmDrawn) { fctx.drawImage(arr[j], 0, 0, filmEl.width, filmEl.height); filmDrawn = key }
+// Draws position `fpos` (may be fractional: neighbouring frames are blended,
+// which smooths the motion between the stored frames). Returns false if nothing is loaded yet.
+function drawFilm(fpos) {
+  filmWant = Math.round(fpos)
+  pumpFilm()
+  let i = Math.floor(fpos), frac = fpos - i
+  if (i >= FILM_COUNT - 1) { i = FILM_COUNT - 1; frac = 0 }
+  if (!frameReady(i)) {
+    // fall back to the nearest frame that has arrived
+    let best = -1
+    for (let d = 1; d < FILM_COUNT && best < 0; d++) {
+      if (frameReady(i - d)) best = i - d
+      else if (frameReady(i + d)) best = i + d
+    }
+    if (best < 0) return false
+    i = best; frac = 0
+  }
+  const blend = frac > 0.02 && frameReady(i + 1)
+  const key = i + (blend ? ':' + frac.toFixed(2) : '')
+  if (key === filmDrawn) return true
+  filmDrawn = key
+  fctx.globalAlpha = 1
+  fctx.drawImage(filmFrames[i], 0, 0, filmEl.width, filmEl.height)
+  if (blend) {
+    fctx.globalAlpha = frac
+    fctx.drawImage(filmFrames[i + 1], 0, 0, filmEl.width, filmEl.height)
+    fctx.globalAlpha = 1
+  }
   return true
 }
 
@@ -247,59 +279,59 @@ function frame() {
   const k = clamp((pos - seg.start) / seg.len)
   let scene = '', near, pan, spotsAlpha = 0, filmAlpha = 0
 
+  // the floor switch at the residence stop eases between the two cutaways
+  state.floorMix = lerp(state.floorMix, state.floor === 'upper' ? 1 : 0, snapNext ? 1 : 0.1)
+  if (Math.abs(state.floorMix - (state.floor === 'upper' ? 1 : 0)) < 0.004) state.floorMix = state.floor === 'upper' ? 1 : 0
+
   if (seg.k === 'hold') {
-    scene = seg.scene; near = seg.scene
-    setLayer(0, seg.scene, 1); setLayer(1, null, 0)
-    pan = SCENES[seg.scene].focus
+    near = seg.scene
     const first = seg === TL[0], last = seg === TL[TL.length - 1]
-    spotsAlpha = Math.min(1, first ? 1 : k / 0.12, last ? 1 : (1 - k) / 0.12)
+    const edge = Math.min(1, first ? 1 : k / 0.14, last ? 1 : (1 - k) / 0.14)
+    spotsAlpha = edge
+    if (seg.scene === 'main') {
+      const m = state.floorMix
+      scene = m > 0.5 ? 'upper' : 'main'
+      setLayer(0, 'main', 1, `translateY(${(m * 6).toFixed(2)}%) scale(${(1 + m * 0.04).toFixed(3)})`)
+      setLayer(1, 'upper', m, `translateY(${((m - 1) * 6).toFixed(2)}%) scale(${(1.04 - m * 0.04).toFixed(3)})`)
+      spotsAlpha = edge * Math.abs(m * 2 - 1)
+      // at the edges of the stop the film takes over again, so it must show the main floor
+      if (m > 0.02 && edge < 1) state.floor = 'main'
+    } else {
+      scene = seg.scene
+      setLayer(0, seg.scene, 1); setLayer(1, null, 0)
+    }
+    // the sharp still sits on top while you explore; the film is ready underneath
+    if (seg.f !== undefined && drawFilm(seg.f)) filmAlpha = 1 - edge
+    pan = SCENES[scene].focus
   } else if (seg.k === 'film') {
     near = k < 0.5 ? seg.from : seg.to
-    loadFilm(seg.film)
     const e = smooth(k)
-    const ok = drawFilm(seg.film, e)
-    if (ok) {
-      // the film sits on top; it fades to the sharp still at both ends
-      setLayer(0, k < 0.5 ? seg.from : seg.to, 1); setLayer(1, null, 0)
-      filmAlpha = Math.min(1, k / 0.04, (1 - k) / 0.08)
-    } else {
-      setLayer(0, seg.from, 1); setLayer(1, seg.to, e)
-    }
-    pan = lerp(SCENES[seg.from].focus, 0.5, Math.min(1, k * 4))
-    if (k > 0.75) pan = lerp(0.5, SCENES[seg.to].focus, (k - 0.75) * 4)
+    setLayer(0, k < 0.5 ? seg.from : seg.to, 1); setLayer(1, null, 0)
+    if (drawFilm(lerp(seg.f0, seg.f1, e))) filmAlpha = 1
+    pan = lerp(SCENES[seg.from].focus, 0.5, Math.min(1, k * 5))
+    if (k > 0.8) pan = lerp(0.5, SCENES[seg.to].focus, (k - 0.8) * 5)
   } else {
+    // dissolve between two stills that have no film between them yet: dip through the dark
     near = k < 0.5 ? seg.from : seg.to
     const e = smooth(k)
-    let a = '', b = ''
-    if (seg.fx === 'lift') { a = `translateY(${(e * 7).toFixed(2)}%) scale(${(1 + e * 0.05).toFixed(3)})`; b = `translateY(${((e - 1) * 7).toFixed(2)}%) scale(${(1.05 - e * 0.05).toFixed(3)})` }
-    if (seg.fx === 'rise') { a = `translateY(${(e * 9).toFixed(2)}%) scale(${(1 + e * 0.12).toFixed(3)})`; b = `translateY(${((e - 1) * 5).toFixed(2)}%) scale(${(1.1 - e * 0.1).toFixed(3)})` }
-    if (seg.fx === 'pull') { a = `scale(${(1 - e * 0.06).toFixed(3)})`; b = `scale(${(1.14 - e * 0.14).toFixed(3)})` }
-    if (seg.fx === 'lift') {
-      // same footprint, one floor apart: a true cross-fade reads as floors stacking
-      setLayer(0, seg.from, 1, a); setLayer(1, seg.to, e, b)
-    } else {
-      // different viewpoints: dip through the dark instead of a double exposure
-      setLayer(0, seg.from, 1 - smooth(clamp(k / 0.5)), a)
-      setLayer(1, seg.to, smooth(clamp((k - 0.5) / 0.5)), b)
-    }
+    setLayer(0, seg.from, 1 - smooth(clamp(k / 0.5)), `translateY(${(e * 8).toFixed(2)}%) scale(${(1 + e * 0.1).toFixed(3)})`)
+    setLayer(1, seg.to, smooth(clamp((k - 0.5) / 0.5)), `scale(${(1.1 - e * 0.1).toFixed(3)})`)
     pan = lerp(SCENES[seg.from].focus, SCENES[seg.to].focus, e)
   }
-
-  // preload what comes next
-  if (pos > TL[6].start) loadFilm('arrival')
-
-  filmEl.style.opacity = filmAlpha
-  spotsEl.style.opacity = spotsAlpha
-  spotsEl.style.pointerEvents = spotsAlpha > 0.6 ? 'auto' : 'none'
 
   if (scene !== state.scene) setScene(scene)
   if (near !== state.near) { state.near = near; renderRail() }
 
   // overview text fades as soon as the journey starts (only on the first pass)
-  const introA = pos < TL[0].end ? 1 - clamp((pos - 0.12) / 0.4) : 0
+  const introA = pos < TL[0].end ? 1 - clamp((pos - 0.08) / 0.32) : 0
+  if (seg === TL[0]) spotsAlpha *= 1 - introA
   stage.style.setProperty('--intro', introA.toFixed(3))
   stage.classList.toggle('intro-off', introA < 0.02)
   stage.style.setProperty('--progress', (pos / TOTAL).toFixed(4))
+  filmEl.style.opacity = filmAlpha
+  spotsEl.style.opacity = spotsAlpha
+  spotsEl.style.pointerEvents = spotsAlpha > 0.6 ? 'auto' : 'none'
+
 
   const room = state.room >= 0 && state.scene ? SCENES[state.scene].spots[state.room] : null
   layout(room ? room.x : clamp(pan + (scene ? state.userPan : 0)), snapNext)
@@ -307,6 +339,7 @@ function frame() {
 }
 
 function setScene(scene) {
+  if (scene !== 'main' && scene !== 'upper') state.floor = 'main'
   state.scene = scene
   state.room = -1
   state.userPan = 0
@@ -327,12 +360,6 @@ function applyText() {
   $('langBtn').textContent = state.lang === 'mn' ? 'EN' : 'МН'
   $('unitBtn').textContent = state.unit === 'm2' ? 'м² → sq ft' : 'sq ft → м²'
   $('backBtn').textContent = t('back')
-  $('stats').innerHTML = STATS.map(([v, k, kind]) => {
-    let val = v
-    if (kind === 'area') val = areaText(v)
-    if (kind === 'land') val = state.lang === 'mn' ? '0.48 га' : (state.unit === 'm2' ? '0.48 ha' : '1.2 acres')
-    return `<div><dt>${val}</dt><dd>${t(k)}</dd></div>`
-  }).join('')
   renderRail()
   if (state.scene) { renderSpots(); renderPanel() }
 }
@@ -365,10 +392,22 @@ function renderSpots() {
 
 function renderPanel() {
   const sc = SCENES[state.scene]
-  stage.dataset.view = state.scene === 'overview' ? 'overview' : 'scene'
+  stage.dataset.view = 'scene'
   stage.dataset.scene = state.scene
   stage.dataset.room = state.room >= 0 ? 'on' : 'off'
-  if (state.scene === 'overview') return
+  $('floorSwitch').hidden = !(state.scene === 'main' || state.scene === 'upper')
+  document.querySelectorAll('#floorSwitch button').forEach(b => b.classList.toggle('is-on', b.dataset.floor === state.scene))
+  if (state.scene === 'overview') {
+    // the aerial stop shows the key facts instead of rooms
+    $('panelKicker').textContent = t('introKicker')
+    $('cards').innerHTML = STATS.map(([v, k, kind]) => {
+      let val = v
+      if (kind === 'area') val = areaText(v)
+      if (kind === 'land') val = state.lang === 'mn' ? '0.48 га' : (state.unit === 'm2' ? '0.48 ha' : '1.2 acres')
+      return `<div class="fact"><b>${val}</b><em>${t(k)}</em></div>`
+    }).join('')
+    return
+  }
 
   $('panelKicker').textContent = t('scene_' + state.scene)
   $('cards').innerHTML = sc.spots.map((s, i) => {
@@ -575,7 +614,8 @@ function startGlimmer(name) {
 /* ---------- Wiring ---------- */
 
 $('brand').addEventListener('click', () => goTo(0))
-$('enterBtn').addEventListener('click', () => goTo(STOPS[1].at))
+$('enterBtn').addEventListener('click', () => goTo(STOPS[2].at))
+document.querySelectorAll('#floorSwitch button').forEach(b => b.addEventListener('click', () => { state.floor = b.dataset.floor }))
 $('backBtn').addEventListener('click', () => { state.room = -1; renderPanel() })
 $('walkBtn').addEventListener('click', () => { if (state.room >= 0) openLightbox(state.room) })
 $('bookBtn').addEventListener('click', openModal)
@@ -634,12 +674,12 @@ function start() {
   const stop = STOPS.find(s => s.scene === location.hash.slice(1))
   if (stop) window.scrollTo(0, stop.at * window.innerHeight)
   Object.values(SCENES).forEach(sc => loadStill(sc.img))
-  setLayer(0, 'overview', 1)
+  setLayer(0, 'arrival', 1)
   applyText()
-  setScene('overview')
+  setScene('arrival')
   requestAnimationFrame(frame)
-  // the first film is needed as soon as the visitor scrolls
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 600))
-  idle(() => loadFilm('plan'))
+  // the film is needed as soon as the visitor scrolls
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 500))
+  idle(pumpFilm)
 }
 start()

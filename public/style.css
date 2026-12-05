@@ -148,8 +148,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   transition: opacity 0.5s ease, transform 0.6s var(--ease);
 }
-.stage[data-view="overview"] .panel, .stage.is-moving .panel { opacity: 0; transform: translateY(20px); pointer-events: none; }
-.panel-kicker { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 14px; }
+.stage:not(.intro-off) .panel, .stage.is-moving .panel { opacity: 0; transform: translateY(20px); pointer-events: none; }
+.panel-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; min-height: 30px; }
+.panel-kicker { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim); }
+.floor-switch { display: flex; gap: 2px; padding: 3px; border-radius: 30px; border: 1px solid var(--line); }
+.floor-switch button { height: 26px; padding: 0 14px; border-radius: 30px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; color: var(--ink-dim); transition: background 0.3s ease, color 0.3s ease; }
+.floor-switch button.is-on { background: var(--ink); color: #0b0d12; }
+.fact { flex: 0 0 auto; min-width: 150px; padding: 4px 26px 4px 0; margin-right: 16px; border-right: 1px solid var(--line); }
+.fact:last-child { border-right: 0; }
+.fact b { display: block; font-size: clamp(1.3rem, 2.2vw, 1.8rem); font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.fact em { display: block; margin-top: 4px; font-style: normal; font-size: 0.74rem; color: var(--ink-dim); white-space: nowrap; }
 .cards { display: flex; gap: 10px; overflow-x: auto; margin: 0 -24px; padding: 0 24px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .cards::-webkit-scrollbar { display: none; }
 .cards button {
