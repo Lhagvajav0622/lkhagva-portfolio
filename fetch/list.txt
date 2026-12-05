@@ -12,3 +12,5 @@ r-great.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJC
 r-kitchen.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095743_94f62d07-fa38-42ae-a370-b28fe22bb3aa.png
 r-cinema.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095744_3ba10ba5-4e9d-40e7-af17-18dd9cb3c7a7.png
 r-entrance.png https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095743_19a9b446-2dc9-43ac-a183-a6802a15a0a3.png
+fly-plan.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095900_603c2118-7ea4-457f-8cb5-cb410044140d.mp4
+fly-arrival.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3KDv28DY9SxnN1NXXUS2cTwaJCM/hf_20261205_095900_0e1feb81-901b-4170-99af-745215dcaf76.mp4
