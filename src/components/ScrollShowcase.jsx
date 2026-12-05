@@ -19,17 +19,18 @@ const SLIDES = [
     mn: { title: 'Sparta Fitness', desc: 'QR нэвтрэлт, QPay төлбөртэй фитнесийн сайт.' },
   },
   {
-    slug: 'kinohub',
-    url: 'odotkino',
-    img: 'projects/kinohub/web-1.jpg',
-    en: { title: 'Odot Kino', desc: 'Streaming for Mongolian films.' },
-    mn: { title: 'Одот Кино', desc: 'Монгол кино үзэх стриминг платформ.' },
+    slug: 'khyar-villa',
+    url: 'khyar-villa.vercel.app',
+    href: 'https://khyar-villa.vercel.app',
+    img: 'projects/khyar/web-1.jpg',
+    en: { title: 'Khyar Villa', desc: 'Scroll through a house and step into every room in 360°. Concept demo.' },
+    mn: { title: 'Хяр вилла', desc: 'Гүйлгэхэд байшин дундуур аялж, өрөө бүрт 360° хардаг концепт демо.' },
   },
 ]
 
 const TEXT = {
-  en: { kicker: 'More work', intro: 'Keep scrolling', introSub: 'More products I designed and built.', view: 'View case study' },
-  mn: { kicker: 'Бусад ажлууд', intro: 'Доош гүйлгээрэй', introSub: 'Миний дизайн хийж, хөгжүүлсэн бусад бүтээгдэхүүн.', view: 'Дэлгэрэнгүй үзэх' },
+  en: { kicker: 'More work', intro: 'Keep scrolling', introSub: 'More products I designed and built.', view: 'View case study', live: 'Open the demo' },
+  mn: { kicker: 'Бусад ажлууд', intro: 'Доош гүйлгээрэй', introSub: 'Миний дизайн хийж, хөгжүүлсэн бусад бүтээгдэхүүн.', view: 'Дэлгэрэнгүй үзэх', live: 'Демог нээх' },
 }
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -136,7 +137,9 @@ export default function ScrollShowcase() {
                     ))}
                   </ul>
                 )}
-                <Link className="sshow-link" to={`/project/${s.slug}`}>{tx.view} <span aria-hidden="true">↗</span></Link>
+                {s.href
+                  ? <a className="sshow-link" href={s.href} target="_blank" rel="noopener">{tx.live} <span aria-hidden="true">↗</span></a>
+                  : <Link className="sshow-link" to={`/project/${s.slug}`}>{tx.view} <span aria-hidden="true">↗</span></Link>}
               </div>
             )
           })}
